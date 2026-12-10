@@ -54,7 +54,7 @@ body>header{flex:0 0 auto;}
 .page:not(.hidden){display:flex;flex:1 1 0;flex-direction:column;min-height:0;overflow:hidden;}
 .page>h2,.page>.toolbar,.page>p{flex:0 0 auto;}
 .page>.tablewrap{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;}
-.page .tablewrap thead th{position:sticky;top:0;z-index:2;}
+.page .tablewrap thead th{position:sticky;z-index:2;}.page .tablewrap thead tr:first-child th{top:0;z-index:5;background:#f7f9fc;}.page .tablewrap thead tr:nth-child(2) th{top:40px;z-index:4;background:#f7f9fc;}#partsTable thead tr:first-child th.location-group{background:#e8eef5;}
 body>footer{flex:0 0 auto;padding:6px 12px;}
 @media(max-width:760px){.wrap{padding:8px 12px;}}
 @media(max-height:650px){.wrap{padding-top:8px;padding-bottom:8px}.notice{padding:8px 10px;margin-bottom:8px}.cards{gap:8px;margin-bottom:8px}.tabs{gap:5px;margin-bottom:8px}.tab{padding:7px 9px}}
