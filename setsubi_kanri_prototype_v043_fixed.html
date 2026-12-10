@@ -196,7 +196,7 @@ function showEquipment(id){
  <div class="actions"><button class="small" onclick="closeModal();openRecord('repair')">＋ 修理を記録</button></div></div></section><hr>
  <section class="detail-section"><h3 class="detail-section-title"><span class="detail-heading-label">使用部品（${linkedParts.length}件）<button type="button" class="detail-toggle" aria-expanded="false" onclick="toggleDetailSection('detailParts',this)">＋</button></span></h3>
  <div id="detailParts" class="detail-content collapsed">${linkedParts.length?`<div class="tablewrap"><table><tr><th>部品番号</th><th>部品名・型式</th><th>使用数</th><th>操作</th></tr>${linkedParts.map(a=>`<tr><td>${esc(a.part.id)}</td><td>${esc(a.part.name)}<br>${esc(a.part.model)}</td><td>${esc(a.link.qty)}</td><td><button class="small danger" onclick="removeEquipmentPart('${esc(id)}','${esc(a.part.id)}')">解除</button></td></tr>`).join('')}</table></div>`:'<p class="muted">使用部品は登録されていません。</p>'}
- ${db.parts.length?`<div class="toolbar"><select id="partToLink">${partOptions}</select><input id="partQty" type="number" min="1" value="1" style="width:85px"><button class="small" onclick="addEquipmentPart('${esc(id)}')">部品を紐付け</button></div>`:'<p class="muted">先に部品管理から部品を登録してください。</p>'}</div></section><hr>
+ ${db.parts.length?`<div class="toolbar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><input id="partLinkSearch" type="search" placeholder="部品番号・部品名・型式で検索" oninput="filterEquipmentPartOptions(this.value)" style="min-width:220px;flex:1"><select id="partToLink" style="min-width:220px;flex:1">${partOptions}</select><input id="partQty" type="number" min="1" value="1" style="width:85px"><button class="small" onclick="addEquipmentPart('${esc(id)}')">部品を紐付け</button></div>`:'<p class="muted">先に部品管理から部品を登録してください。</p>'}</div></section><hr>
  <section class="detail-section"><h3 class="detail-section-title"><span class="detail-heading-label">写真・図面・PDF（${x.documents.length}件）<button type="button" class="detail-toggle" aria-expanded="false" onclick="toggleDetailSection('detailDocuments',this)">＋</button></span></h3>
  <div id="detailDocuments" class="detail-content collapsed"><p class="muted">小容量ファイルをこのブラウザー内に保存します。試作版のため、重要図面の保管や共有には使用しないでください。</p>
  <label class="field">ファイルを追加（1ファイル500KBまで）<input type="file" id="equipmentFile" accept="image/*,.pdf" onchange="attachFile('${esc(id)}')"></label>
@@ -210,6 +210,15 @@ function toggleDetailSection(sectionId,button){
  const collapsed=section.classList.toggle('collapsed');
  button.textContent=collapsed?'＋':'－';
  button.setAttribute('aria-expanded',String(!collapsed));
+}
+function filterEquipmentPartOptions(keyword){
+ const select=document.getElementById('partToLink');if(!select)return;
+ const q=String(keyword||'').trim().toLowerCase();
+ const current=select.value;
+ const matches=db.parts.filter(p=>[p.id,p.name,p.model].join(' ').toLowerCase().includes(q));
+ select.innerHTML=matches.map(p=>`<option value="${esc(p.id)}">${esc(p.id)} — ${esc(p.name)} (${esc(p.model)})</option>`).join('');
+ if(matches.some(p=>p.id===current))select.value=current;
+ if(!matches.length)select.innerHTML='<option value="">該当する部品がありません</option>';
 }
 function addEquipmentPart(equipmentId){
  const partId=document.getElementById('partToLink')?.value;
