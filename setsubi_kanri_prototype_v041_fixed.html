@@ -321,8 +321,7 @@ function deletePartById(partId){
  const part=db.parts.find(p=>String(p.id??'').trim()===targetId);
  if(!part){alert('削除対象の部品が見つかりません。');return}
  const linkedCount=db.equipmentParts.filter(link=>String(link.partId??'').trim()===targetId).length;
- const extra=linkedCount?'
-この部品を使用部品として登録している設備との紐付けも解除されます。':'';
+ const extra=linkedCount?'\nこの部品を使用部品として登録している設備との紐付けも解除されます。':'';
  if(confirm('部品「'+targetId+'」を削除します。\nこの操作は元に戻せません。'+extra)){
   db.parts=db.parts.filter(p=>String(p.id??'').trim()!==targetId);
   db.equipmentParts=db.equipmentParts.filter(link=>String(link.partId??'').trim()!==targetId);
