@@ -58,7 +58,7 @@ body>header{flex:0 0 auto;}
 body>footer{flex:0 0 auto;padding:6px 12px;}
 @media(max-width:760px){.wrap{padding:8px 12px;}}
 @media(max-height:650px){.wrap{padding-top:8px;padding-bottom:8px}.notice{padding:8px 10px;margin-bottom:8px}.cards{gap:8px;margin-bottom:8px}.tabs{gap:5px;margin-bottom:8px}.tab{padding:7px 9px}}
-th.location-group{background:#e8eef5;text-align:center;border-left:2px solid #cbd5e1;border-right:2px solid #cbd5e1;}#partsTable{table-layout:fixed;width:100%}#partsTable th,#partsTable td{padding-left:6px;padding-right:6px;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-break:strict;vertical-align:middle}#partsTable th:nth-child(n+5):nth-child(-n+12),#partsTable td:nth-child(n+5):nth-child(-n+12){text-align:center}#partsTable th:nth-child(4),#partsTable td:nth-child(4){text-align:left}
+th.location-group{background:#e8eef5;text-align:center;border-left:2px solid #cbd5e1;border-right:2px solid #cbd5e1;}#partsTable{table-layout:fixed;width:100%}.stock-shortage{background:#fee2e2!important;color:#b91c1c!important;font-weight:700}.part-has-shortage td.stock-shortage{background:#fecaca!important}.shortage-card{border:1px solid #ef4444;background:#fff7f7}.shortage-card .v{color:#b91c1c}#partsTable th,#partsTable td{padding-left:6px;padding-right:6px;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-break:strict;vertical-align:middle}#partsTable th:nth-child(n+5):nth-child(-n+12),#partsTable td:nth-child(n+5):nth-child(-n+12){text-align:center}#partsTable th:nth-child(4),#partsTable td:nth-child(4){text-align:left}
 </style>
 </head>
 <body>
@@ -68,6 +68,7 @@ th.location-group{background:#e8eef5;text-align:center;border-left:2px solid #cb
 <div class="cards">
  <div class="card"><div class="k">点検ToDo</div><div class="v" id="statIn">0</div></div>
  <div class="card"><div class="k">修理ToDo</div><div class="v" id="statRe">0</div></div>
+ <div class="card shortage-card"><div class="k">不足在庫部品数</div><div class="v" id="statShortage">0</div></div>
 </div>
 <nav class="tabs">
 <button class="tab active" data-tab="equipment">設備台帳</button><button class="tab" data-tab="inspections">点検管理</button><button class="tab" data-tab="inspectionsHistory">点検管理履歴</button><button class="tab" data-tab="repairs">修理・故障</button><button class="tab" data-tab="repairsHistory">修理・故障履歴</button><button class="tab" data-tab="parts">部品管理</button>
@@ -131,6 +132,10 @@ function tab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.togg
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
 function render(){
  document.getElementById('statIn').textContent=db.inspections.filter(x=>!x.done).length;document.getElementById('statRe').textContent=db.repairs.filter(x=>!x.done).length;
+ const stockLocations=[["honshaMax","honshaStock"],["ogataMax","ogataStock"],["kaniMax","kaniStock"],["tottoriMax","tottoriStock"]];
+ const isShortage=(part,maxKey,stockKey)=>Number(part[maxKey]??0)>Number(part[stockKey]??(stockKey==="honshaStock"?(part.stock??0):0));
+ const shortageCount=db.parts.reduce((sum,part)=>sum+stockLocations.filter(([m,s])=>isShortage(part,m,s)).length,0);
+ document.getElementById("statShortage").textContent=shortageCount;
  const fill=(id,rows,empty)=>document.getElementById(id).innerHTML=rows||`<tr><td colspan="8" class="empty">${empty}</td></tr>`;
  let q=(document.getElementById('eqSearch')?.value||'').toLowerCase();
  const tableSrc={equipment:db.equipment,inspections:db.inspections.filter(x=>!x.done),inspectionsHistory:db.inspections.filter(x=>x.done),repairs:db.repairs.filter(x=>!x.done),repairsHistory:db.repairs.filter(x=>x.done),parts:db.parts};
