@@ -29,10 +29,24 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 footer{padding:22px;text-align:center;color:var(--muted);font-size:11px}
 @media(max-width:760px){.wrap{padding:12px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.gridform{grid-template-columns:1fr}.field.full{grid-column:auto}header{padding:15px}.tab{flex:1}.card,.panel{padding:13px}table{min-width:650px}}
 @media print{header,.tabs,.notice,.toolbar,.actions,footer,.no-print{display:none!important}body{background:white}.wrap{padding:0}.panel,.card{border:0}}
+
+/* 試作版 0.4.2：ヘッダーと検索操作部を固定し、一覧だけをスクロール */
+html,body{height:100%;}
+body{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column;}
+body>header{flex:0 0 auto;}
+.wrap{width:100%;height:0;flex:1 1 auto;min-height:0;margin:0 auto;padding:12px 20px;display:flex;flex-direction:column;}
+.wrap>.notice,.wrap>.cards,.wrap>.tabs{flex:0 0 auto;}
+.page:not(.hidden){display:flex;flex:1 1 0;flex-direction:column;min-height:0;overflow:hidden;}
+.page>h2,.page>.toolbar,.page>p{flex:0 0 auto;}
+.page>.tablewrap{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;}
+.page .tablewrap thead th{position:sticky;top:0;z-index:2;}
+body>footer{flex:0 0 auto;padding:6px 12px;}
+@media(max-width:760px){.wrap{padding:8px 12px;}}
+@media(max-height:650px){.wrap{padding-top:8px;padding-bottom:8px}.notice{padding:8px 10px;margin-bottom:8px}.cards{gap:8px;margin-bottom:8px}.tabs{gap:5px;margin-bottom:8px}.tab{padding:7px 9px}}
 </style>
 </head>
 <body>
-<header><div><h1>設備保全管理システム（仮）</h1><small>試作版 0.4.1 ／ このPCのブラウザー内にデータを保存</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" onclick="document.getElementById('importFile').click()">データを読み込む</button><button class="secondary" onclick="exportData()">データを書き出す</button><input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)"></div></header>
+<header><div><h1>設備保全管理システム（仮）</h1><small>試作版 0.4.2 ／ このPCのブラウザー内にデータを保存</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" onclick="document.getElementById('importFile').click()">データを読み込む</button><button class="secondary" onclick="exportData()">データを書き出す</button><input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)"></div></header>
 <div class="wrap">
 <div class="notice"><b>試作版の注意：</b>データはこのブラウザー内（localStorage）に保存されます。別のPC・スマホとは共有されず、ブラウザーのデータ削除で消える場合があります。実際の設備情報・社外秘情報は入力せず、まずサンプルで操作を確認してください。QR画像の生成にはインターネット接続が必要です。</div>
 <div id="storageNotice" class="notice hidden"><b>一時保存モード：</b>このプレビュー環境ではブラウザー保存領域が使えないため、データは画面を開いている間だけ保持されます。画面を閉じる前に「データを書き出す」でバックアップしてください。ダウンロードしたHTMLをEdgeで直接開くと通常保存できる場合があります。</div>
@@ -60,7 +74,7 @@ footer{padding:22px;text-align:center;color:var(--muted);font-size:11px}
 <section id="repairsHistory" class="panel page hidden"><h2>修理・故障履歴</h2><div class="toolbar"><input id="reSearchH" placeholder="設備番号・故障内容で検索" oninput="render()"><button class="secondary" onclick="clearTableFilters('repairsHistory')">絞込解除</button></div><div class="tablewrap"><table><thead><tr><th><span class="thfilter">発生日 <button id="filterBtn_repairsHistory_date" onclick="toggleFilterMenu(event,'repairsHistory','date')">▼</button><div id="filterMenu_repairsHistory_date" class="filtermenu hidden"></div></span></th><th><span class="thfilter">設備番号 <button id="filterBtn_repairsHistory_equipment" onclick="toggleFilterMenu(event,'repairsHistory','equipment')">▼</button><div id="filterMenu_repairsHistory_equipment" class="filtermenu hidden"></div></span></th><th><span class="thfilter">故障・アラーム <button id="filterBtn_repairsHistory_issue" onclick="toggleFilterMenu(event,'repairsHistory','issue')">▼</button><div id="filterMenu_repairsHistory_issue" class="filtermenu hidden"></div></span></th><th>原因・対応</th><th><span class="thfilter">担当者 <button id="filterBtn_repairsHistory_person" onclick="toggleFilterMenu(event,'repairsHistory','person')">▼</button><div id="filterMenu_repairsHistory_person" class="filtermenu hidden"></div></span></th><th>操作</th></tr></thead><tbody id="reHRows"></tbody></table></div><p class="muted">「未完了」を押すと修理・故障へ戻ります。</p></section>
 <section id="parts" class="panel page hidden"><h2>部品管理</h2><div class="toolbar"><input id="paSearch" placeholder="名称・型式・メーカー・部品番号・棚番で検索" oninput="render()"><button class="secondary" onclick="clearTableFilters('parts')">絞込解除</button><button onclick="openRecord('part')">＋ 部品を登録</button></div><div class="tablewrap"><table><thead><tr><th><span class="thfilter">名称 <button id="filterBtn_parts_name" onclick="toggleFilterMenu(event,'parts','name')">▼</button><div id="filterMenu_parts_name" class="filtermenu hidden"></div></span></th><th><span class="thfilter">型式 <button id="filterBtn_parts_model" onclick="toggleFilterMenu(event,'parts','model')">▼</button><div id="filterMenu_parts_model" class="filtermenu hidden"></div></span></th><th><span class="thfilter">メーカー <button id="filterBtn_parts_maker" onclick="toggleFilterMenu(event,'parts','maker')">▼</button><div id="filterMenu_parts_maker" class="filtermenu hidden"></div></span></th><th><span class="thfilter">部品番号 <button id="filterBtn_parts_id" onclick="toggleFilterMenu(event,'parts','id')">▼</button><div id="filterMenu_parts_id" class="filtermenu hidden"></div></span></th><th><span class="thfilter">棚番 <button id="filterBtn_parts_shelf" onclick="toggleFilterMenu(event,'parts','shelf')">▼</button><div id="filterMenu_parts_shelf" class="filtermenu hidden"></div></span></th><th>在庫数</th><th>単価</th><th>操作</th></thead><tbody id="paRows"></tbody></table></div></section>
 </div>
-<footer>設備保全管理システム 試作版 </footer>
+<footer>設備保全管理システム 試作版 0.4.2 </footer>
 <div id="modal" class="modal hidden" onclick="handleModalBackdropClick(event)"><div class="dialog"><div id="modalWarning" class="modal-warning hidden" role="status" aria-live="polite"><span>保存するかキャンセルを押してください</span></div><div id="modalBody"></div></div></div>
 <script>
 const KEY='setsubiKanriPrototype01';
