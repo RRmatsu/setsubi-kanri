@@ -26,7 +26,7 @@ footer{padding:22px;text-align:center;color:var(--muted);font-size:11px}
 </style>
 </head>
 <body>
-<header><div><h1>設備保全管理システム</h1><small>試作版 0.4.1 ／ このPCのブラウザー内にデータを保存</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" onclick="document.getElementById('importFile').click()">データを読み込む</button><button class="secondary" onclick="exportData()">データを書き出す</button><input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)"></div></header>
+<header><div><h1>設備保全管理システム（仮）</h1><small>試作版 0.4.1 ／ このPCのブラウザー内にデータを保存</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" onclick="document.getElementById('importFile').click()">データを読み込む</button><button class="secondary" onclick="exportData()">データを書き出す</button><input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)"></div></header>
 <div class="wrap">
 <div class="notice"><b>試作版の注意：</b>データはこのブラウザー内（localStorage）に保存されます。別のPC・スマホとは共有されず、ブラウザーのデータ削除で消える場合があります。実際の設備情報・社外秘情報は入力せず、まずサンプルで操作を確認してください。QR画像の生成にはインターネット接続が必要です。</div>
 <div id="storageNotice" class="notice hidden"><b>一時保存モード：</b>このプレビュー環境ではブラウザー保存領域が使えないため、データは画面を開いている間だけ保持されます。画面を閉じる前に「データを書き出す」でバックアップしてください。ダウンロードしたHTMLをEdgeで直接開くと通常保存できる場合があります。</div>
