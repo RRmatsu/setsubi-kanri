@@ -157,7 +157,19 @@ function render(){
  fill('reRows',db.repairs.filter(x=>!x.done&&[x.equipment,x.issue,x.action].join(' ').toLowerCase().includes(qr)&&flt('repairs',x)).map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.equipment)}</td><td>${esc(x.issue)||'<span class="muted">（未入力）</span>'}${x.issue?'':' <span class="badge">下書き</span>'}</td><td>${esc(x.cause)}<br>${esc(x.action)}</td><td>${esc(x.person)}</td><td><button class="small btn-done" onclick="completeRecord('repairs','${esc(x._id)}')">完了</button> <button class="small btn-edit" onclick="openRecord('repair','${esc(x._id)}')">編集</button></td></tr>`).join(''),'未完了の修理記録はありません');
  fill('reHRows',db.repairs.filter(x=>x.done&&[x.equipment,x.issue,x.action].join(' ').toLowerCase().includes(qr)&&flt('repairsHistory',x)).map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.equipment)}</td><td>${esc(x.issue)||'<span class="muted">（未入力）</span>'}</td><td>${esc(x.cause)}<br>${esc(x.action)}</td><td>${esc(x.person)}</td><td><button class="small btn-undone" onclick="reopenRecord('repairs','${esc(x._id)}')">未完了</button> <button class="small btn-edit" onclick="openRecord('repair','${esc(x._id)}')">編集</button></td></tr>`).join(''),'完了した修理記録はありません');
  let qp=(document.getElementById('paSearch')?.value||'').toLowerCase();
- fill('paRows',db.parts.filter(x=>[x.id,x.name,x.maker,x.model,x.shelf1,x.shelf2,x.shelf3,x.shelf4,x.shelf].join(' ').toLowerCase().includes(qp)&&flt('parts',x)).map(x=>`<tr><td>${esc(x.model)}</td><td>${esc(x.name)}</td><td>${esc(x.maker||"")}</td><td>${esc(x.id)}</td><td>${esc(x.honshaMax??0)}</td><td>${esc(x.honshaStock??x.stock??0)}</td><td>${esc(x.ogataMax??0)}</td><td>${esc(x.ogataStock??0)}</td><td>${esc(x.kaniMax??0)}</td><td>${esc(x.kaniStock??0)}</td><td>${esc(x.tottoriMax??0)}</td><td>${esc(x.tottoriStock??0)}</td><td>${x.lastPurchasePrice!==undefined&&x.lastPurchasePrice!==null&&x.lastPurchasePrice!==""?Number(x.lastPurchasePrice).toLocaleString("ja-JP")+" 円":"－"}</td><td><button class="small btn-edit" data-part-id="${esc(x.id)}" onclick="openPartEdit(this.dataset.partId)">編集</button></td></tr>`).join(''),'部品が登録されていません');
+
+ const visibleParts=db.parts.filter(x=>[x.id,x.name,x.maker,x.model,x.shelf1,x.shelf2,x.shelf3,x.shelf4,x.shelf].join(' ').toLowerCase().includes(qp)&&flt('parts',x)).sort((a,b)=>Number(stockLocations.some(([m,s])=>isShortage(b,m,s)))-Number(stockLocations.some(([m,s])=>isShortage(a,m,s))));
+ fill('paRows',visibleParts.map(x=>{
+  const shortage=stockLocations.some(([m,s])=>isShortage(x,m,s));
+  return '<tr class="'+(shortage?'part-has-shortage':'')+'">'+
+   '<td>'+esc(x.model)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.maker||'')+'</td><td>'+esc(x.id)+'</td>'+
+   '<td>'+esc(x.honshaMax??0)+'</td><td class="'+(isShortage(x,'honshaMax','honshaStock')?'stock-shortage':'')+'">'+esc(x.honshaStock??x.stock??0)+'</td>'+
+   '<td>'+esc(x.ogataMax??0)+'</td><td class="'+(isShortage(x,'ogataMax','ogataStock')?'stock-shortage':'')+'">'+esc(x.ogataStock??0)+'</td>'+
+   '<td>'+esc(x.kaniMax??0)+'</td><td class="'+(isShortage(x,'kaniMax','kaniStock')?'stock-shortage':'')+'">'+esc(x.kaniStock??0)+'</td>'+
+   '<td>'+esc(x.tottoriMax??0)+'</td><td class="'+(isShortage(x,'tottoriMax','tottoriStock')?'stock-shortage':'')+'">'+esc(x.tottoriStock??0)+'</td>'+
+   '<td>'+(x.lastPurchasePrice!==undefined&&x.lastPurchasePrice!==null&&x.lastPurchasePrice!==''?Number(x.lastPurchasePrice).toLocaleString('ja-JP')+' 円':'－')+'</td>'+
+   '<td><button class="small btn-edit" data-part-id="'+esc(x.id)+'" onclick="openPartEdit(this.dataset.partId)">編集</button></td></tr>';
+ }).join(''),'部品が登録されていません');
 }
 function setTableFilter(table,key,value){tableFilters[table][key]=value;document.querySelectorAll('.filtermenu').forEach(m=>m.classList.add('hidden'));render()}
 function toggleFilterMenu(event,table,key){event.stopPropagation();const menu=document.getElementById('filterMenu_'+table+'_'+key);const wasOpen=!menu.classList.contains('hidden');document.querySelectorAll('.filtermenu').forEach(m=>m.classList.add('hidden'));if(!wasOpen)menu.classList.remove('hidden')}
