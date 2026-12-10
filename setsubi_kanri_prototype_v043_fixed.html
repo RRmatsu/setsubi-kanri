@@ -167,7 +167,7 @@ function openEquipment(id=''){
  <label class="field">設置場所<input name="location" value="${esc(x.location)}"></label>
  <label class="field">導入年月日<input type="date" name="installed" value="${esc(x.installed)}"></label>
  <label class="field full">備考<textarea name="memo">${esc(x.memo)}</textarea></label></div></fieldset>
- <div class="actions">${x.archived?"<button type="button" onclick="restoreEquipment(&#39;"+esc(x.id)+"&#39;)">復帰する</button>":"<button>保存する</button>"}<button type="button" class="secondary" onclick="closeModal()">キャンセル</button>${id?`<button type="button" class="btn-delete delete-action" onclick="deleteEquipment('${esc(x.id)}')">${x.archived?'完全削除':'削除（一覧から退避）'}</button>`:``}</div></form>`;
+ <div class="actions">${x.archived?`<button type="button" onclick="restoreEquipment('${esc(x.id)}')">復帰する</button>`:`<button>保存する</button>`}<button type="button" class="secondary" onclick="closeModal()">キャンセル</button>${id?`<button type="button" class="btn-delete delete-action" onclick="deleteEquipment('${esc(x.id)}')">${x.archived?'完全削除':'削除（一覧から退避）'}</button>`:``}</div></form>`;
  openModal();
 }
 function restoreEquipment(id){
