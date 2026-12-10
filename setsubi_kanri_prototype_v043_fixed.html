@@ -37,7 +37,8 @@ footer{padding:22px;text-align:center;color:var(--muted);font-size:11px}
 .detail-fixed{flex:0 0 auto;padding-bottom:8px;}
 .detail-scroll{flex:1 1 auto;min-height:0;overflow:auto;padding-right:8px;overscroll-behavior:contain;}
 .detail-section{margin:0 0 14px;}
-.detail-section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;font-size:16px;}
+.detail-section-title{display:block;margin:0 0 8px;font-size:16px;}
+.detail-heading-label{display:inline-flex;align-items:center;gap:8px;}
 .detail-toggle{min-width:34px;padding:3px 10px;font-size:18px;line-height:1.2;background:#e8eef5;color:#17324d;border:1px solid #cbd5e1;}
 .detail-content.collapsed{display:none;}
 .equipment-archived td{background:#eceff2!important;color:#8a929b!important;}
@@ -187,17 +188,17 @@ function showEquipment(id){
  <p><b>備考：</b>${esc(x.memo)}</p><hr>
  </div>
  <div class="detail-scroll">
- <section class="detail-section"><h3 class="detail-section-title"><span>点検履歴（${inspections.length}件）</span><button type="button" class="detail-toggle" aria-expanded="true" onclick="toggleDetailSection('detailInspections',this)">－</button></h3>
- <div id="detailInspections" class="detail-content">${inspections.length?`<div class="tablewrap"><table><tr><th>日付</th><th>内容</th><th>結果</th><th>担当</th></tr>${inspections.map(a=>`<tr><td>${esc(a.date)}</td><td>${esc(a.content)}${a.done?' <span class="badge">完了</span>':''}</td><td>${esc(a.result)}</td><td>${esc(a.person)}</td></tr>`).join('')}</table></div>`:'<p class="muted">点検履歴はありません。</p>'}
+ <section class="detail-section"><h3 class="detail-section-title"><span class="detail-heading-label">点検履歴（${inspections.length}件）<button type="button" class="detail-toggle" aria-expanded="false" onclick="toggleDetailSection('detailInspections',this)">＋</button></span></h3>
+ <div id="detailInspections" class="detail-content collapsed">${inspections.length?`<div class="tablewrap"><table><tr><th>日付</th><th>内容</th><th>結果</th><th>担当</th></tr>${inspections.map(a=>`<tr><td>${esc(a.date)}</td><td>${esc(a.content)}${a.done?' <span class="badge">完了</span>':''}</td><td>${esc(a.result)}</td><td>${esc(a.person)}</td></tr>`).join('')}</table></div>`:'<p class="muted">点検履歴はありません。</p>'}
  <div class="actions"><button class="small" onclick="closeModal();openRecord('inspection')">＋ 点検を記録</button></div></div></section><hr>
- <section class="detail-section"><h3 class="detail-section-title"><span>故障・修理履歴（${repairs.length}件）</span><button type="button" class="detail-toggle" aria-expanded="true" onclick="toggleDetailSection('detailRepairs',this)">－</button></h3>
- <div id="detailRepairs" class="detail-content">${repairs.length?`<div class="tablewrap"><table><tr><th>日付</th><th>故障内容</th><th>原因・対応</th><th>担当</th></tr>${repairs.map(a=>`<tr><td>${esc(a.date)}</td><td>${esc(a.issue)}${a.done?' <span class="badge">完了</span>':''}</td><td>${esc(a.cause)}<br>${esc(a.action)}</td><td>${esc(a.person)}</td></tr>`).join('')}</table></div>`:'<p class="muted">修理履歴はありません。</p>'}
+ <section class="detail-section"><h3 class="detail-section-title"><span class="detail-heading-label">故障・修理履歴（${repairs.length}件）<button type="button" class="detail-toggle" aria-expanded="false" onclick="toggleDetailSection('detailRepairs',this)">＋</button></span></h3>
+ <div id="detailRepairs" class="detail-content collapsed">${repairs.length?`<div class="tablewrap"><table><tr><th>日付</th><th>故障内容</th><th>原因・対応</th><th>担当</th></tr>${repairs.map(a=>`<tr><td>${esc(a.date)}</td><td>${esc(a.issue)}${a.done?' <span class="badge">完了</span>':''}</td><td>${esc(a.cause)}<br>${esc(a.action)}</td><td>${esc(a.person)}</td></tr>`).join('')}</table></div>`:'<p class="muted">修理履歴はありません。</p>'}
  <div class="actions"><button class="small" onclick="closeModal();openRecord('repair')">＋ 修理を記録</button></div></div></section><hr>
- <section class="detail-section"><h3 class="detail-section-title"><span>使用部品（${linkedParts.length}件）</span><button type="button" class="detail-toggle" aria-expanded="true" onclick="toggleDetailSection('detailParts',this)">－</button></h3>
- <div id="detailParts" class="detail-content">${linkedParts.length?`<div class="tablewrap"><table><tr><th>部品番号</th><th>部品名・型式</th><th>使用数</th><th>操作</th></tr>${linkedParts.map(a=>`<tr><td>${esc(a.part.id)}</td><td>${esc(a.part.name)}<br>${esc(a.part.model)}</td><td>${esc(a.link.qty)}</td><td><button class="small danger" onclick="removeEquipmentPart('${esc(id)}','${esc(a.part.id)}')">解除</button></td></tr>`).join('')}</table></div>`:'<p class="muted">使用部品は登録されていません。</p>'}
+ <section class="detail-section"><h3 class="detail-section-title"><span class="detail-heading-label">使用部品（${linkedParts.length}件）<button type="button" class="detail-toggle" aria-expanded="false" onclick="toggleDetailSection('detailParts',this)">＋</button></span></h3>
+ <div id="detailParts" class="detail-content collapsed">${linkedParts.length?`<div class="tablewrap"><table><tr><th>部品番号</th><th>部品名・型式</th><th>使用数</th><th>操作</th></tr>${linkedParts.map(a=>`<tr><td>${esc(a.part.id)}</td><td>${esc(a.part.name)}<br>${esc(a.part.model)}</td><td>${esc(a.link.qty)}</td><td><button class="small danger" onclick="removeEquipmentPart('${esc(id)}','${esc(a.part.id)}')">解除</button></td></tr>`).join('')}</table></div>`:'<p class="muted">使用部品は登録されていません。</p>'}
  ${db.parts.length?`<div class="toolbar"><select id="partToLink">${partOptions}</select><input id="partQty" type="number" min="1" value="1" style="width:85px"><button class="small" onclick="addEquipmentPart('${esc(id)}')">部品を紐付け</button></div>`:'<p class="muted">先に部品管理から部品を登録してください。</p>'}</div></section><hr>
- <section class="detail-section"><h3 class="detail-section-title"><span>写真・図面・PDF（${x.documents.length}件）</span><button type="button" class="detail-toggle" aria-expanded="true" onclick="toggleDetailSection('detailDocuments',this)">－</button></h3>
- <div id="detailDocuments" class="detail-content"><p class="muted">小容量ファイルをこのブラウザー内に保存します。試作版のため、重要図面の保管や共有には使用しないでください。</p>
+ <section class="detail-section"><h3 class="detail-section-title"><span class="detail-heading-label">写真・図面・PDF（${x.documents.length}件）<button type="button" class="detail-toggle" aria-expanded="false" onclick="toggleDetailSection('detailDocuments',this)">＋</button></span></h3>
+ <div id="detailDocuments" class="detail-content collapsed"><p class="muted">小容量ファイルをこのブラウザー内に保存します。試作版のため、重要図面の保管や共有には使用しないでください。</p>
  <label class="field">ファイルを追加（1ファイル500KBまで）<input type="file" id="equipmentFile" accept="image/*,.pdf" onchange="attachFile('${esc(id)}')"></label>
  ${x.documents.length?`<ul>${x.documents.map((d,i)=>`<li><a href="${d.data}" download="${esc(d.name)}">${esc(d.name)}</a> <span class="muted">(${Math.round(d.size/1024)} KB)</span> <button class="small danger" onclick="removeDocument('${esc(id)}',${i})">削除</button></li>`).join('')}</ul>`:'<p class="muted">添付ファイルはありません。</p>'}</div></section>
  <div class="actions"><button onclick="showQR('${esc(x.id)}')">QRコード表示</button><button class="secondary" onclick="openEquipment('${esc(x.id)}')">設備情報を編集</button><button class="secondary" onclick="closeModal()">閉じる</button></div>
