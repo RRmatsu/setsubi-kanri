@@ -109,7 +109,7 @@ function render(){
  fill('reRows',db.repairs.filter(x=>!x.done&&[x.equipment,x.issue,x.action].join(' ').toLowerCase().includes(qr)&&flt('repairs',x)).map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.equipment)}</td><td>${esc(x.issue)||'<span class="muted">（未入力）</span>'}${x.issue?'':' <span class=\'badge\'>下書き</span>'}</td><td>${esc(x.cause)}<br>${esc(x.action)}</td><td>${esc(x.person)}</td><td><button class="small btn-done" onclick="completeRecord('repairs','${esc(x._id)}')">完了</button> <button class="small btn-edit" onclick="openRecord('repair','${esc(x._id)}')">編集</button></td></tr>`).join(''),'未完了の修理記録はありません');
  fill('reHRows',db.repairs.filter(x=>x.done&&[x.equipment,x.issue,x.action].join(' ').toLowerCase().includes(qr)&&flt('repairsHistory',x)).map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.equipment)}</td><td>${esc(x.issue)||'<span class="muted">（未入力）</span>'}</td><td>${esc(x.cause)}<br>${esc(x.action)}</td><td>${esc(x.person)}</td><td><button class="small btn-undone" onclick="reopenRecord('repairs','${esc(x._id)}')">未完了</button> <button class="small btn-edit" onclick="openRecord('repair','${esc(x._id)}')">編集</button></td></tr>`).join(''),'完了した修理記録はありません');
  let qp=(document.getElementById('paSearch')?.value||'').toLowerCase();
- fill('paRows',db.parts.filter(x=>[x.id,x.name,x.maker,x.model,x.shelf].join(' ').toLowerCase().includes(qp)&&flt('parts',x)).map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${esc(x.model)}</td><td>${esc(x.maker)}</td><td>${esc(x.id)}</td><td>${esc(x.shelf||'')}</td><td>${esc(x.stock)}</td><td>${Number(x.price||0).toLocaleString('ja-JP')} 円</td><td><button class="small btn-edit" onclick="openPartEdit('${attr(jsStr(x.id))}')">編集</button></td></tr>`).join(''),'部品が登録されていません');
+ fill('paRows',db.parts.filter(x=>[x.id,x.name,x.maker,x.model,x.shelf].join(' ').toLowerCase().includes(qp)&&flt('parts',x)).map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${esc(x.model)}</td><td>${esc(x.maker)}</td><td>${esc(x.id)}</td><td>${esc(x.shelf||'')}</td><td>${esc(x.stock)}</td><td>${Number(x.price||0).toLocaleString('ja-JP')} 円</td><td><button class="small btn-edit" data-part-id="${esc(x.id)}" onclick="openPartEdit(this.dataset.partId)">編集</button></td></tr>`).join(''),'部品が登録されていません');
 }
 function setTableFilter(table,key,value){tableFilters[table][key]=value;document.querySelectorAll('.filtermenu').forEach(m=>m.classList.add('hidden'));render()}
 function toggleFilterMenu(event,table,key){event.stopPropagation();const menu=document.getElementById('filterMenu_'+table+'_'+key);const wasOpen=!menu.classList.contains('hidden');document.querySelectorAll('.filtermenu').forEach(m=>m.classList.add('hidden'));if(!wasOpen)menu.classList.remove('hidden')}
@@ -200,10 +200,11 @@ function openRecord(type,editId){
 function eqOptions(sel){return db.equipment.length?db.equipment.map(x=>`<option value="${esc(x.id)}"${x.id===sel?' selected':''}>${esc(x.id)} — ${esc(x.name)}</option>`).join(''):'<option value="">先に設備を登録してください</option>'}
 
 function openPartEdit(partId){
- const x=db.parts.find(p=>p.id===partId);
- if(!x)return;
+ const targetId=String(partId??'').trim();
+ const x=db.parts.find(p=>String(p.id??'').trim()===targetId);
+ if(!x){alert('編集対象の部品が見つかりません。部品一覧を更新して再度お試しください。');return}
  document.getElementById('modalBody').innerHTML=`<h2>部品編集</h2>
- <form onsubmit="updatePart(event,'${attr(jsStr(partId))}')">
+ <form onsubmit="updatePart(event)" data-original-part-id="${esc(x.id)}">
  <div class="gridform">
  <label class="field">名称<input name="name" required value="${esc(x.name||'')}"></label>
  <label class="field">型式<input name="model" value="${esc(x.model||'')}"></label>
@@ -217,19 +218,24 @@ function openPartEdit(partId){
  </form>`;
  openModal();
 }
-function updatePart(e,oldPartId){
+function updatePart(e){
  e.preventDefault();
- const i=db.parts.findIndex(p=>p.id===oldPartId);
- if(i<0){alert('編集対象の部品が見つかりません。画面を更新して再度お試しください。');return}
- const o=Object.fromEntries(new FormData(e.target).entries());
- const newPartId=String(o.id||'').trim();
+ const oldPartId=String(e.currentTarget.dataset.originalPartId??'').trim();
+ const i=db.parts.findIndex(p=>String(p.id??'').trim()===oldPartId);
+ if(i<0){alert('編集対象の部品が見つかりません。データを再読み込みして再度お試しください。');return}
+ const o=Object.fromEntries(new FormData(e.currentTarget).entries());
+ const newPartId=String(o.id??'').trim();
  if(!newPartId){alert('部品番号を入力してください');return}
- if(db.parts.some((p,index)=>index!==i&&p.id===newPartId)){alert('同じ部品番号が既に登録されています');return}
- const oldId=db.parts[i].id;
+ if(db.parts.some((p,index)=>index!==i&&String(p.id??'').trim()===newPartId)){
+  alert('同じ部品番号が既に登録されています');return;
+ }
+ const oldId=String(db.parts[i].id??'').trim();
  o.id=newPartId;
  db.parts[i]={...db.parts[i],...o};
  if(oldId!==newPartId){
-  db.equipmentParts.forEach(link=>{if(link.partId===oldId)link.partId=newPartId});
+  db.equipmentParts.forEach(link=>{
+   if(String(link.partId??'').trim()===oldId)link.partId=newPartId;
+  });
  }
  save();
  closeModal();
