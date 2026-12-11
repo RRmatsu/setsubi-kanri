@@ -76,7 +76,7 @@ th.location-group{background:#e8eef5;text-align:center;border-left:2px solid #cb
 #paRows tr.part-archived td.stock-shortage{background:#d1d5db!important;color:#7b8490!important;}
 #paRows tr.part-archived button{opacity:.8;}.shortage-card{border:1px solid var(--line);background:white}.shortage-card .v{color:var(--text)}#partsTable th,#partsTable td{padding-left:6px;padding-right:6px;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-break:strict;vertical-align:middle}#partsTable th:nth-child(n+5):nth-child(-n+12),#partsTable td:nth-child(n+5):nth-child(-n+12){text-align:center}#partsTable th:nth-child(4),#partsTable td:nth-child(4){text-align:left;white-space:normal;overflow-wrap:anywhere;word-break:break-all;line-break:anywhere}
 
-/* 試作版 0.5.2.3：複数部品の在庫補充ウィンドウ */
+/* 試作版 0.5.3.1：複数部品の在庫補充ウィンドウ */
 .stock-use-tools{display:grid;grid-template-columns:190px 90px minmax(90px,auto) 90px;grid-template-rows:auto auto;column-gap:6px;row-gap:4px;align-items:center;margin-left:auto}
 .stock-use-tools>input:first-child{grid-column:1;grid-row:2;width:190px;min-width:0}
 .stock-use-tools>input[type=number]{grid-column:2;grid-row:2;width:90px}
@@ -108,7 +108,7 @@ th.location-group{background:#e8eef5;text-align:center;border-left:2px solid #cb
 </style>
 </head>
 <body>
-<header><div><h1>設備保全管理システム（仮）</h1><small>試作版 0.5.2.3 ／ このPCのブラウザー内にデータを保存</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" onclick="exportData()">Excel出力</button></div></header>
+<header><div><h1>設備保全管理システム（仮）</h1><small>試作版 0.5.3.1 ／ このPCのブラウザー内にデータを保存</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" onclick="exportData()">Excel出力</button></div></header>
 <div class="wrap">
 <div id="storageNotice" class="notice hidden"><b>一時保存モード：</b>このプレビュー環境ではブラウザー保存領域が使えないため、データは画面を開いている間だけ保持されます。画面を閉じると入力内容が失われるため、必要な内容は別途控えてください。ダウンロードしたHTMLをEdgeで直接開くと通常保存できる場合があります。</div>
 <div class="cards">
@@ -137,7 +137,7 @@ th.location-group{background:#e8eef5;text-align:center;border-left:2px solid #cb
 <section id="repairsHistory" class="panel page hidden"><h2>修理・故障履歴</h2><div class="toolbar"><input id="reSearchH" placeholder="設備番号・職場・故障内容で検索" oninput="render()"><button class="secondary" onclick="clearTableFilters('repairsHistory')">絞込解除</button></div><div class="tablewrap"><table><thead><tr><th><span class="thfilter">発生日 <button id="filterBtn_repairsHistory_date" onclick="toggleFilterMenu(event,'repairsHistory','date')">▼</button><div id="filterMenu_repairsHistory_date" class="filtermenu hidden"></div></span></th><th><span class="thfilter">職場 <button id="filterBtn_repairsHistory_workplace" onclick="toggleFilterMenu(event,'repairsHistory','workplace')">▼</button><div id="filterMenu_repairsHistory_workplace" class="filtermenu hidden"></div></span></th><th><span class="thfilter">設備番号 <button id="filterBtn_repairsHistory_equipment" onclick="toggleFilterMenu(event,'repairsHistory','equipment')">▼</button><div id="filterMenu_repairsHistory_equipment" class="filtermenu hidden"></div></span></th><th><span class="thfilter">故障・アラーム <button id="filterBtn_repairsHistory_issue" onclick="toggleFilterMenu(event,'repairsHistory','issue')">▼</button><div id="filterMenu_repairsHistory_issue" class="filtermenu hidden"></div></span></th><th>原因・対応</th><th><span class="thfilter">担当者 <button id="filterBtn_repairsHistory_person" onclick="toggleFilterMenu(event,'repairsHistory','person')">▼</button><div id="filterMenu_repairsHistory_person" class="filtermenu hidden"></div></span></th><th>操作</th></tr></thead><tbody id="reHRows"></tbody></table></div><p class="muted">「未完了」を押すと修理・故障へ戻ります。</p></section>
 <section id="parts" class="panel page hidden"><h2>部品管理</h2><div class="toolbar"><input id="paSearch" placeholder="型式・名称・メーカー・管理番号で検索" oninput="render()"><button class="secondary" onclick="clearTableFilters('parts')">絞込解除</button><button class="btn-add" onclick="openRecord('part')">＋ 部品を登録</button><span class="stock-use-tools"><input id="stockUsePart" list="stockUsePartOptions" placeholder="使用部品（番号・名称・型式）"><datalist id="stockUsePartOptions"></datalist><input id="stockUseQty" type="number" min="1" step="1" placeholder="使用個数" aria-label="使用個数"><select id="stockUseLocation" aria-label="使用場所"><option value="honshaStock">本社</option><option value="ogataStock">大型</option><option value="kaniStock">可児</option><option value="tottoriStock">鳥取</option></select><span class="stock-use-actions"><button class="secondary small" type="button" onclick="openReplenishModal()">補充</button><button class="btn-add" type="button" onclick="consumePartStock()">実装</button></span></span></div><div class="tablewrap"><table id="partsTable"><colgroup><col style="width:15%"><col style="width:15%"><col style="width:8%"><col style="width:8%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:7%"><col style="width:7%"></colgroup><thead><tr><th rowspan="2"><span class="thfilter">型式 <button id="filterBtn_parts_model" onclick="toggleFilterMenu(event,'parts','model')">▼</button><div id="filterMenu_parts_model" class="filtermenu hidden"></div></span></th><th rowspan="2"><span class="thfilter">名称 <button id="filterBtn_parts_name" onclick="toggleFilterMenu(event,'parts','name')">▼</button><div id="filterMenu_parts_name" class="filtermenu hidden"></div></span></th><th rowspan="2"><span class="thfilter">メーカー <button id="filterBtn_parts_maker" onclick="toggleFilterMenu(event,'parts','maker')">▼</button><div id="filterMenu_parts_maker" class="filtermenu hidden"></div></span></th><th rowspan="2"><span class="thfilter"><span>管理<br>番号</span> <button id="filterBtn_parts_id" onclick="toggleFilterMenu(event,'parts','id')">▼</button><div id="filterMenu_parts_id" class="filtermenu hidden"></div></span></th><th colspan="2" class="location-group">本社</th><th colspan="2" class="location-group">大型</th><th colspan="2" class="location-group">可児</th><th colspan="2" class="location-group">鳥取</th><th rowspan="2">最終購入金額</th><th rowspan="2">操作</th></tr><tr><th>Max</th><th>在庫数</th><th>Max</th><th>在庫数</th><th>Max</th><th>在庫数</th><th>Max</th><th>在庫数</th></tr></thead><tbody id="paRows"></tbody></table></div></section>
 </div>
-<footer>設備保全管理システム 試作版 0.5.2.3 </footer>
+<footer>設備保全管理システム 試作版 0.5.3.1 </footer>
 <div id="modal" class="modal hidden" onclick="handleModalBackdropClick(event)"><div class="dialog"><div id="modalWarning" class="modal-warning hidden" role="status" aria-live="polite"><span>保存するかキャンセルを押してください</span></div><div id="modalBody"></div></div></div>
 <script>
 const KEY='setsubiKanriPrototype01';
@@ -225,13 +225,37 @@ function render(){
 function setTableFilter(table,key,value){tableFilters[table][key]=value;document.querySelectorAll('.filtermenu').forEach(m=>m.classList.add('hidden'));render()}
 function toggleFilterMenu(event,table,key){event.stopPropagation();const menu=document.getElementById('filterMenu_'+table+'_'+key);const wasOpen=!menu.classList.contains('hidden');document.querySelectorAll('.filtermenu').forEach(m=>m.classList.add('hidden'));if(!wasOpen)menu.classList.remove('hidden')}
 document.addEventListener('click',()=>document.querySelectorAll('.filtermenu').forEach(m=>m.classList.add('hidden')));
+
+// Enterキーでは保存せず、次の入力項目へ移動する。
+// Shift+Enterはテキストエリア内の改行、日本語変換中のEnterは変換確定として扱う。
+document.addEventListener('keydown',event=>{
+ if(event.key!=='Enter'||event.isComposing||event.keyCode===229)return;
+ const target=event.target;
+ if(!(target instanceof HTMLElement))return;
+ const form=target.closest('#modalBody form');
+ if(!form)return;
+ if(target.matches('textarea')&&event.shiftKey)return;
+ if(target.matches('button[type="submit"],button:not([type]),input[type="submit"]')){
+  event.preventDefault();
+  return;
+ }
+ const controls=Array.from(form.querySelectorAll('input:not([type="hidden"]),select,textarea'))
+  .filter(el=>!el.disabled&&el.getClientRects().length>0);
+ const index=controls.indexOf(target);
+ if(index<0)return;
+ event.preventDefault();
+ const next=controls.slice(index+1).find(el=>!el.readOnly);
+ if(next){next.focus();return;}
+ const saveButton=form.querySelector('button[type="submit"],button:not([type]),input[type="submit"]');
+ if(saveButton)saveButton.focus();
+},true);
 function clearTableFilters(table){(tableSearchInputs[table]||[]).forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});tableFilters[table]={};render()}
 function clearEqFilters(){clearTableFilters('equipment')}
 function openEquipment(id=''){
  let x=db.equipment.find(a=>a.id===id)||{id:'',internalNo:'',name:'',maker:'',model:'',location:'',installed:'',status:'稼働中',memo:''};
- document.getElementById('modalBody').innerHTML=`<h2>${id?'設備情報の編集':'設備の新規登録'}</h2><form onsubmit="${x.archived?'event.preventDefault()':'saveEquipment(event)'}">
+ document.getElementById('modalBody').innerHTML=`<h2>${id?'設備情報の編集':'設備の新規登録'}</h2><form data-original-equipment-id="${esc(x.id)}" onsubmit="${x.archived?'event.preventDefault()':'saveEquipment(event)'}">
 <fieldset ${x.archived?'disabled':''} style="border:0;padding:0;margin:0;min-width:0"><div class="gridform">
- <label class="field">設備番号<input name="id" required value="${esc(x.id)}" ${id?'readonly':''} placeholder="例：EQ-001"></label>
+ <label class="field">設備番号<input name="id" required value="${esc(x.id)}" placeholder="例：EQ-001"></label>
  <label class="field">型式<input name="model" value="${esc(x.model)}" placeholder="例：GENERIC-630"></label>
  <label class="field">メーカー<input name="maker" value="${esc(x.maker)}" placeholder="例：オークマ"></label>
  <label class="field">設置場所<input name="location" value="${esc(x.location)}"></label>
@@ -246,7 +270,30 @@ function restoreEquipment(id){
  if(!confirm('設備「'+id+'」を通常の設備台帳へ復帰しますか？'))return;
  x.archived=false;save();closeModal();
 }
-function saveEquipment(e){e.preventDefault();let f=new FormData(e.target),o=Object.fromEntries(f.entries());let i=db.equipment.findIndex(x=>x.id===o.id);o.name=(i>=0?db.equipment[i].name:'')||o.model||o.id;if(i>=0)db.equipment[i]={...db.equipment[i],...o};else db.equipment.push(o);save();closeModal()}
+function saveEquipment(e){
+ e.preventDefault();
+ const form=e.currentTarget;
+ const o=Object.fromEntries(new FormData(form).entries());
+ const originalId=String(form.dataset.originalEquipmentId??'').trim();
+ const i=originalId?db.equipment.findIndex(x=>String(x.id??'').trim()===originalId):-1;
+ const newId=String(o.id??'').trim();
+ if(!newId){alert('設備番号を入力してください。');form.elements.namedItem('id')?.focus();return}
+ if(db.equipment.some((x,index)=>index!==i&&String(x.id??'').trim()===newId)){
+  alert('同じ設備番号が既に登録されています。');form.elements.namedItem('id')?.focus();return;
+ }
+ const oldId=i>=0?String(db.equipment[i].id??'').trim():'';
+ o.id=newId;
+ o.name=(i>=0?db.equipment[i].name:'')||o.model||o.id;
+ if(i>=0)db.equipment[i]={...db.equipment[i],...o};
+ else db.equipment.push(o);
+ if(i>=0&&oldId!==newId){
+  db.inspections.forEach(record=>{if(String(record.equipment??'').trim()===oldId)record.equipment=newId});
+  db.repairs.forEach(record=>{if(String(record.equipment??'').trim()===oldId)record.equipment=newId});
+  db.equipmentParts.forEach(link=>{if(String(link.equipmentId??'').trim()===oldId)link.equipmentId=newId});
+ }
+ save();
+ closeModal();
+}
 function showEquipment(id){
  let x=db.equipment.find(a=>a.id===id);if(!x)return;
  x.documents ||= [];
