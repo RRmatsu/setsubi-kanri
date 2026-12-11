@@ -428,7 +428,7 @@ function inspectionEditTableFields(editing){
  '<tr><th>点検日</th><td><input name="date" type="date" required value="'+(esc(x.date)||today())+'"></td></tr>'+
  '<tr><th>設備番号</th><td>'+eqOptions(x.equipment||'')+'</td></tr>'+
  '<tr><th>職場</th><td><input name="workplace" value="'+esc(equipmentWorkplace(x.equipment||''))+'" readonly placeholder="設備台帳から自動表示"></td></tr>'+
- '<tr><th>型式</th><td>'+modelOptions(x.equipment||'',x.model||'')+'</td></tr>'+
+ '<tr><th>型式</th><td>'+modelOptions(x.equipment||'')+'</td></tr>'+
  '<tr><th>点検内容</th><td><textarea name="content" required>'+v('content')+'</textarea></td></tr>'+
  '<tr><th>結果</th><td><select name="result">'+['良好','要経過観察','要修理'].map(o=>'<option'+(x.result===o?' selected':'')+'>'+o+'</option>').join('')+'</select></td></tr>'+
  '<tr><th>担当者</th><td><input name="person" value="'+v('person')+'"></td></tr>'+
@@ -444,7 +444,7 @@ function repairEditTableFields(editing){
  '<tr><th>発生日</th><td><input name="date" type="date" value="'+(esc(x.date)||today())+'"></td></tr>'+
  '<tr><th>設備番号</th><td>'+eqOptions(x.equipment||'')+'</td></tr>'+
  '<tr><th>職場</th><td><input name="workplace" value="'+esc(equipmentWorkplace(x.equipment||''))+'" readonly placeholder="設備台帳から自動表示"></td></tr>'+
- '<tr><th>型式</th><td>'+modelOptions(x.equipment||'',x.model||'')+'</td></tr>'+
+ '<tr><th>型式</th><td>'+modelOptions(x.equipment||'')+'</td></tr>'+
  '<tr><th>アラーム番号</th><td><input name="alarmNo" value="'+v('alarmNo')+'"></td></tr>'+
  '<tr><th>詳細</th><td><textarea name="detail" placeholder="故障・アラームの詳細（未入力のまま保存できます）">'+esc(x.detail??x.issue??'')+'</textarea></td></tr>'+
  '<tr><th>原因</th><td><textarea name="cause">'+v('cause')+'</textarea></td></tr>'+
@@ -483,8 +483,8 @@ function updateRecordByModel(input){
  if(equipment)equipment.value=found.id;
  if(workplace)workplace.value=String(found.workplace||'');
 }
-function modelOptions(equipmentId,selectedModel){
- const value=selectedModel||equipmentModel(equipmentId);
+function modelOptions(equipmentId){
+ const value=equipmentModel(equipmentId);
  const models=Array.from(new Set(db.equipment.map(x=>String(x.model||'').trim()).filter(Boolean)));
  return `<input name="model" list="recordModelOptions" value="${esc(value)}" placeholder="型式を入力・選択" autocomplete="off" onchange="updateRecordByModel(this)"><datalist id="recordModelOptions">${models.map(m=>`<option value="${esc(m)}"></option>`).join('')}</datalist>`;
 }
