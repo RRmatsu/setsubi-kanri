@@ -445,11 +445,12 @@ function inspectionEditTableFields(editing){
  const idField=x._id?'<input type="hidden" name="_id" value="'+v('_id')+'">':'';
  return idField+
  '<div class="inspection-edit-sheet"><table class="inspection-edit-table"><tbody>'+
- '<tr><th>点検予定月</th><td><input name="plannedMonth" type="month" required value="'+(esc(x.plannedMonth)||(esc(x.date)||today()).slice(0,7))+'"></td></tr><tr><th>点検実施日</th><td><input name="inspectionDate" type="date" value="'+v('inspectionDate')+'"></td></tr>'+
+ '<tr><th>点検予定月</th><td><input name="plannedMonth" type="month" required value="'+(esc(x.plannedMonth)||(esc(x.date)||today()).slice(0,7))+'"></td></tr>'+
  '<tr><th>設備番号</th><td>'+eqOptions(x.equipment||'')+'</td></tr>'+
  '<tr><th>職場</th><td>'+workplaceOptions(x.equipment||'')+'</td></tr>'+
  '<tr><th>型式</th><td>'+modelOptions(x.equipment||'')+'</td></tr>'+
  '<tr><th>点検内容</th><td><textarea name="content" required>'+v('content')+'</textarea></td></tr>'+
+ '<tr><th>点検実施日</th><td><input name="inspectionDate" type="date" value="'+v('inspectionDate')+'"></td></tr>'+
  '<tr><th>結果</th><td><select name="result">'+['良好','要経過観察','要修理'].map(o=>'<option'+(x.result===o?' selected':'')+'>'+o+'</option>').join('')+'</select></td></tr>'+
  '<tr><th>担当者</th><td><input name="person" value="'+v('person')+'"></td></tr>'+
  '<tr class="inspection-edit-tall"><th>備考</th><td><textarea name="memo">'+v('memo')+'</textarea></td></tr>'+
