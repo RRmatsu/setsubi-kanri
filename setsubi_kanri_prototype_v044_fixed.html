@@ -70,7 +70,10 @@ body>header{flex:0 0 auto;}
 body>footer{flex:0 0 auto;padding:6px 12px;}
 @media(max-width:760px){.wrap{padding:8px 12px;}}
 @media(max-height:650px){.wrap{padding-top:8px;padding-bottom:8px}.notice{padding:8px 10px;margin-bottom:8px}.cards{gap:8px;margin-bottom:8px}.tabs{gap:5px;margin-bottom:8px}.tab{padding:7px 9px}}
-th.location-group{background:#e8eef5;text-align:center;border-left:2px solid #cbd5e1;border-right:2px solid #cbd5e1;}#partsTable{table-layout:fixed;width:100%}.stock-shortage{background:#fee2e2!important;color:#b91c1c!important;font-weight:700}.part-has-shortage td.stock-shortage{background:#fecaca!important}.shortage-card{border:1px solid #ef4444;background:#fff7f7}.shortage-card .v{color:#b91c1c}#partsTable th,#partsTable td{padding-left:6px;padding-right:6px;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-break:strict;vertical-align:middle}#partsTable th:nth-child(n+5):nth-child(-n+12),#partsTable td:nth-child(n+5):nth-child(-n+12){text-align:center}#partsTable th:nth-child(4),#partsTable td:nth-child(4){text-align:left}
+th.location-group{background:#e8eef5;text-align:center;border-left:2px solid #cbd5e1;border-right:2px solid #cbd5e1;}#partsTable{table-layout:fixed;width:100%}.stock-shortage{background:#fee2e2!important;color:#b91c1c!important;font-weight:700}.part-has-shortage td.stock-shortage{background:#fecaca!important}
+#paRows tr.part-archived td{background:#e5e7eb!important;color:#7b8490!important;}
+#paRows tr.part-archived td.stock-shortage{background:#d1d5db!important;color:#7b8490!important;}
+#paRows tr.part-archived button{opacity:.8;}.shortage-card{border:1px solid #ef4444;background:#fff7f7}.shortage-card .v{color:#b91c1c}#partsTable th,#partsTable td{padding-left:6px;padding-right:6px;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-break:strict;vertical-align:middle}#partsTable th:nth-child(n+5):nth-child(-n+12),#partsTable td:nth-child(n+5):nth-child(-n+12){text-align:center}#partsTable th:nth-child(4),#partsTable td:nth-child(4){text-align:left}
 </style>
 </head>
 <body>
@@ -170,10 +173,13 @@ function render(){
  fill('reHRows',db.repairs.filter(x=>x.done&&[x.equipment,x.issue,x.action].join(' ').toLowerCase().includes(qr)&&flt('repairsHistory',x)).map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.equipment)}</td><td>${esc(x.issue)||'<span class="muted">（未入力）</span>'}</td><td>${esc(x.cause)}<br>${esc(x.action)}</td><td>${esc(x.person)}</td><td><button class="small btn-undone" onclick="reopenRecord('repairs','${esc(x._id)}')">未完了</button> <button class="small btn-edit" onclick="openRecord('repair','${esc(x._id)}')">編集</button></td></tr>`).join(''),'完了した修理記録はありません');
  let qp=(document.getElementById('paSearch')?.value||'').toLowerCase();
 
- const visibleParts=db.parts.filter(x=>[x.id,x.name,x.maker,x.model,x.shelf1,x.shelf2,x.shelf3,x.shelf4,x.shelf].join(' ').toLowerCase().includes(qp)&&flt('parts',x)).sort((a,b)=>Number(stockLocations.some(([m,s])=>isShortage(b,m,s)))-Number(stockLocations.some(([m,s])=>isShortage(a,m,s))));
+ const visibleParts=db.parts.filter(x=>[x.id,x.name,x.maker,x.model,x.shelf1,x.shelf2,x.shelf3,x.shelf4,x.shelf].join(' ').toLowerCase().includes(qp)&&flt('parts',x)).sort((a,b)=>{
+  if(Boolean(a.archived)!==Boolean(b.archived))return a.archived?1:-1;
+  return Number(stockLocations.some(([m,s])=>isShortage(b,m,s)))-Number(stockLocations.some(([m,s])=>isShortage(a,m,s)));
+ });
  fill('paRows',visibleParts.map(x=>{
   const shortage=stockLocations.some(([m,s])=>isShortage(x,m,s));
-  return '<tr class="'+(shortage?'part-has-shortage':'')+'">'+
+  return '<tr class="'+(x.archived?'part-archived ':'')+(shortage?'part-has-shortage':'')+'">'+
    '<td>'+esc(x.model)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.maker||'')+'</td><td>'+esc(x.id)+'</td>'+
    '<td>'+esc(x.honshaMax??0)+'</td><td class="'+(isShortage(x,'honshaMax','honshaStock')?'stock-shortage':'')+'">'+esc(x.honshaStock??x.stock??0)+'</td>'+
    '<td>'+esc(x.ogataMax??0)+'</td><td class="'+(isShortage(x,'ogataMax','ogataStock')?'stock-shortage':'')+'">'+esc(x.ogataStock??0)+'</td>'+
@@ -314,7 +320,7 @@ function openPartEdit(partId){
  <section class="stock-location-group"><h3>可児</h3><div class="stock-location-fields"><label class="field">Max<input name="kaniMax" type="number" min="0" step="1" value="${esc(x.kaniMax??0)}"></label><label class="field">在庫数<input name="kaniStock" type="number" min="0" step="1" value="${esc(x.kaniStock??0)}"></label></div></section>
  <section class="stock-location-group"><h3>鳥取</h3><div class="stock-location-fields"><label class="field">Max<input name="tottoriMax" type="number" min="0" step="1" value="${esc(x.tottoriMax??0)}"></label><label class="field">在庫数<input name="tottoriStock" type="number" min="0" step="1" value="${esc(x.tottoriStock??0)}"></label></div></section></div>
  </div>
- <div class="actions"><button>保存する</button><button type="button" class="secondary" onclick="closeModal()">キャンセル</button><button type="button" class="danger delete-action" onclick="deletePartFromEdit(this.form)">削除</button></div>
+ <div class="actions"><button>保存する</button><button type="button" class="secondary" onclick="closeModal()">キャンセル</button>${x.archived?'<button type="button" class="btn-add" onclick="restorePartFromEdit(this.form)">復帰</button><button type="button" class="danger delete-action" onclick="deletePartFromEdit(this.form)">削除</button>':'<button type="button" class="secondary delete-action" onclick="archivePartFromEdit(this.form)">取り扱い停止</button>'}</div>
  </form>`;
  openModal();
 }
@@ -410,9 +416,26 @@ function deleteEquipment(id){
 function deleteInspection(id){const record=db.inspections.find(x=>x._id===id);if(!record)return;if(confirm('この点検記録を削除します。\nこの操作は元に戻せません。')){db.inspections=db.inspections.filter(x=>x._id!==id);save();closeModal();}}
 function deleteRepair(id){const record=db.repairs.find(x=>x._id===id);if(!record)return;if(confirm('この修理・故障記録を削除します。\nこの操作は元に戻せません。')){db.repairs=db.repairs.filter(x=>x._id!==id);save();closeModal();}}
 function deletePartCascade(i){const p=db.parts[i];if(p)deletePartById(p.id)}
+function archivePartFromEdit(form){
+ const partId=String(form?.dataset?.originalPartId??'').trim();
+ const part=db.parts.find(p=>String(p.id??'').trim()===partId);
+ if(!part){alert('対象の部品が見つかりません。');return}
+ if(confirm('部品「'+partId+'」の取り扱いを停止します。\\n部品一覧の一番下に灰色で表示されます。')){
+  part.archived=true;save();closeModal();
+ }
+}
+function restorePartFromEdit(form){
+ const partId=String(form?.dataset?.originalPartId??'').trim();
+ const part=db.parts.find(p=>String(p.id??'').trim()===partId);
+ if(!part){alert('復帰対象の部品が見つかりません。');return}
+ if(confirm('部品「'+partId+'」を取り扱い中に戻しますか？')){
+  delete part.archived;save();closeModal();
+ }
+}
 function deletePartFromEdit(form){
  const partId=String(form?.dataset?.originalPartId??'').trim();
- if(!partId){alert('削除対象の部品番号を確認できません。');return}
+ const part=db.parts.find(p=>String(p.id??'').trim()===partId);
+ if(!part||!part.archived){alert('削除できるのは取り扱い停止中の部品だけです。');return}
  deletePartById(partId);
 }
 function deletePartById(partId){
