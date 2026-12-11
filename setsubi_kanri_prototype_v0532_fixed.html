@@ -39,6 +39,14 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .inspection-edit-table input,.inspection-edit-table select,.inspection-edit-table textarea{display:block;width:100%;max-width:none;min-width:0;border:1px solid #aeb8c4;border-radius:4px;padding:8px 9px;background:#fff;font:inherit;}
 .inspection-edit-table textarea{min-height:25mm;resize:vertical;}
 .inspection-edit-table .inspection-edit-tall td{height:25mm;}
+.repair-edit-sheet{width:100%;}
+.repair-edit-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;}
+.repair-edit-table th,.repair-edit-table td{border:1px solid #555;padding:4mm 3mm;vertical-align:top;overflow-wrap:anywhere;}
+.repair-edit-table th{width:34mm;background:#f0f0f0;color:#203040;text-align:left;font-weight:700;}
+.repair-edit-table td{background:#fff;}
+.repair-edit-table input,.repair-edit-table textarea{display:block;width:100%;max-width:none;min-width:0;border:1px solid #aeb8c4;border-radius:4px;padding:8px 9px;background:#fff;font:inherit;}
+.repair-edit-table textarea{min-height:25mm;resize:vertical;}
+.repair-edit-table tr:nth-child(3) td,.repair-edit-table tr:nth-child(4) td,.repair-edit-table tr:nth-child(5) td,.repair-edit-table tr:nth-child(7) td{height:25mm;}
 .qrbox{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:12px}.qrbox img{width:180px;height:180px;object-fit:contain;border:1px solid var(--line);padding:8px}
 footer{padding:22px;text-align:center;color:var(--muted);font-size:11px}
 @media(max-width:760px){.wrap{padding:12px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.gridform{grid-template-columns:1fr}.field.full{grid-column:auto}header{padding:15px}.tab{flex:1}.card,.panel{padding:13px}table{min-width:650px}}
@@ -424,6 +432,22 @@ function inspectionEditTableFields(editing){
  '<tr class="inspection-edit-tall"><th>備考</th><td><textarea name="memo">'+v('memo')+'</textarea></td></tr>'+
  '</tbody></table></div>';
 }
+function repairEditTableFields(editing){
+ const x=editing||{};
+ const v=k=>esc(x[k]??'');
+ const idField=x._id?'<input type="hidden" name="_id" value="'+v('_id')+'">':'';
+ return idField+
+ '<div class="repair-edit-sheet"><table class="repair-edit-table"><tbody>'+
+ '<tr><th>発生日</th><td><input name="date" type="date" value="'+(esc(x.date)||today())+'"></td></tr>'+
+ '<tr><th>設備番号</th><td>'+eqOptions(x.equipment||'')+'</td></tr>'+
+ '<tr><th>アラーム番号</th><td><input name="alarmNo" value="'+v('alarmNo')+'"></td></tr>'+
+ '<tr><th>詳細</th><td><textarea name="detail" placeholder="故障・アラームの詳細（未入力のまま保存できます）">'+esc(x.detail??x.issue??'')+'</textarea></td></tr>'+
+ '<tr><th>原因</th><td><textarea name="cause">'+v('cause')+'</textarea></td></tr>'+
+ '<tr><th>対応内容</th><td><textarea name="action">'+v('action')+'</textarea></td></tr>'+
+ '<tr><th>担当者</th><td><input name="person" value="'+v('person')+'"></td></tr>'+
+ '<tr><th>メモ</th><td><textarea name="memo">'+v('memo')+'</textarea></td></tr>'+
+ '</tbody></table></div>';
+}
 function openRecord(type,editId){
  let isI=type==='inspection',isR=type==='repair';
  let editing=editId?(isI?db.inspections.find(r=>r._id===editId):isR?db.repairs.find(r=>r._id===editId):null):null;
@@ -432,7 +456,7 @@ function openRecord(type,editId){
  let fields=isI?`${editing?`<input type="hidden" name="_id" value="${v('_id')}">`:''}<label class="field">点検日<input name="date" type="date" required value="${editing?esc(editing.date)||today():today()}"></label><label class="field">職場<input name="workplace" value="${esc(equipmentWorkplace(editing?editing.equipment:''))}" readonly placeholder="設備台帳から自動表示"></label><label class="field">設備番号${eqOptions(editing?editing.equipment:'')}</label><label class="field">点検内容<input name="content" required value="${v('content')}"></label><label class="field">結果<select name="result">${['良好','要経過観察','要修理'].map(o=>`<option${editing&&editing.result===o?' selected':''}>${o}</option>`).join('')}</select></label><label class="field full">担当者<input name="person" value="${v('person')}"></label><label class="field full">備考<textarea name="memo">${v('memo')}</textarea></label>`:
  isR?`${editing?`<input type="hidden" name="_id" value="${v('_id')}">`:''}<label class="field">発生日<input name="date" type="date" value="${editing?esc(editing.date)||today():today()}"></label><label class="field">職場<input name="workplace" value="${esc(equipmentWorkplace(editing?editing.equipment:''))}" readonly placeholder="設備台帳から自動表示"></label><label class="field">設備番号${eqOptions(editing?editing.equipment:'')}</label><label class="field">アラーム番号<input name="alarmNo" value="${v('alarmNo')}"></label><label class="field full">詳細<input name="detail" value="${editing?esc(editing.detail??editing.issue??''):''}" placeholder="故障・アラームの詳細（未入力のまま保存できます）"></label><label class="field">原因<input name="cause" value="${v('cause')}"></label><label class="field">対応内容<input name="action" value="${v('action')}"></label><label class="field">担当者<input name="person" value="${v('person')}"></label><label class="field full">メモ（状況記録用）<textarea name="memo">${v('memo')}</textarea></label>`:
  `<label class="field">型式<input name="model"></label><label class="field">名称<input name="name" required></label><label class="field">メーカー<input name="maker"></label><label class="field">管理番号<input name="id" required placeholder="例：P-001"></label><label class="field">最終購入金額<input name="lastPurchasePrice" type="number" min="0" step="1" placeholder="円"></label></div><div class="stock-location-grid"><section class="stock-location-group"><h3>本社</h3><div class="stock-location-fields"><label class="field">Max<input name="honshaMax" type="number" min="0" step="1" value="0"></label><label class="field">在庫数<input name="honshaStock" type="number" min="0" step="1" value="0"></label></div></section><section class="stock-location-group"><h3>大型</h3><div class="stock-location-fields"><label class="field">Max<input name="ogataMax" type="number" min="0" step="1" value="0"></label><label class="field">在庫数<input name="ogataStock" type="number" min="0" step="1" value="0"></label></div></section><section class="stock-location-group"><h3>可児</h3><div class="stock-location-fields"><label class="field">Max<input name="kaniMax" type="number" min="0" step="1" value="0"></label><label class="field">在庫数<input name="kaniStock" type="number" min="0" step="1" value="0"></label></div></section><section class="stock-location-group"><h3>鳥取</h3><div class="stock-location-fields"><label class="field">Max<input name="tottoriMax" type="number" min="0" step="1" value="0"></label><label class="field">在庫数<input name="tottoriStock" type="number" min="0" step="1" value="0"></label></div></section></div>`;
- document.getElementById('modalBody').innerHTML=`<h2>${title}</h2>${isR?'<p class="muted">故障発生時にまず日付と設備だけ入れて保存し、原因・対応は後から「編集」で追記できます。</p>':''}<form onsubmit="saveRecord(event,'${type}')">${isI?inspectionEditTableFields(editing):`<div class="gridform">${fields}</div>`}<div class="actions"><button>保存する</button><button type="button" class="secondary" onclick="closeModal()">キャンセル</button>${editing?(isI?`<button type="button" class="danger delete-action" onclick="deleteInspection('${esc(editing._id)}')">削除</button>`:`<button type="button" class="danger delete-action" onclick="deleteRepair('${esc(editing._id)}')">削除</button>`):''}</div></form>`;openModal();
+ document.getElementById('modalBody').innerHTML=`<h2>${title}</h2>${isR?'<p class="muted">故障発生時にまず日付と設備だけ入れて保存し、原因・対応は後から「編集」で追記できます。</p>':''}<form onsubmit="saveRecord(event,'${type}')">${isI?inspectionEditTableFields(editing):isR?repairEditTableFields(editing):`<div class="gridform">${fields}</div>`}<div class="actions"><button>保存する</button><button type="button" class="secondary" onclick="closeModal()">キャンセル</button>${editing?(isI?`<button type="button" class="danger delete-action" onclick="deleteInspection('${esc(editing._id)}')">削除</button>`:`<button type="button" class="danger delete-action" onclick="deleteRepair('${esc(editing._id)}')">削除</button>`):''}</div></form>`;openModal();
 }
 function equipmentWorkplace(id){const x=db.equipment.find(e=>String(e.id)===String(id));return x?String(x.workplace||''):''}
 function equipmentModel(id){const x=db.equipment.find(e=>String(e.id)===String(id));return x?String(x.model||''):''}
