@@ -69,7 +69,7 @@ body>header{flex:0 0 auto;}
 .page>.tablewrap{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;}
 .page .tablewrap thead th{position:sticky;z-index:2;}.page .tablewrap thead tr:first-child th{top:0;z-index:5;background:#f7f9fc;}.page .tablewrap thead tr:nth-child(2) th{top:40px;z-index:4;background:#f7f9fc;}#partsTable thead tr:first-child th.location-group{background:#e8eef5;}
 body>footer{flex:0 0 auto;padding:6px 12px;}
-#parts .toolbar>button.secondary{margin-left:0}.stock-use-tools{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}.stock-use-tools input:first-child{width:190px}.stock-use-tools input[type=number]{width:90px}.stock-use-tools select{min-width:90px}@media(max-width:760px){.stock-use-tools{width:100%;justify-content:flex-end}.stock-use-tools input:first-child{flex:1;min-width:160px}}@media(max-width:760px){.wrap{padding:8px 12px;}}
+#parts .toolbar>button.secondary{margin-left:0}.stock-use-tools{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}.stock-use-tools input:first-child{width:190px}.stock-use-tools input[type=number]{width:90px}.stock-use-tools select{min-width:90px}@media(max-width:760px){.stock-use-tools{width:100%;grid-template-columns:minmax(150px,1fr) 90px minmax(90px,auto);justify-content:stretch}.stock-use-tools>input:first-child{width:100%;min-width:0;flex:initial}}@media(max-width:760px){.wrap{padding:8px 12px;}}
 @media(max-height:650px){.wrap{padding-top:8px;padding-bottom:8px}.notice{padding:8px 10px;margin-bottom:8px}.cards{gap:8px;margin-bottom:8px}.tabs{gap:5px;margin-bottom:8px}.tab{padding:7px 9px}}
 th.location-group{background:#e8eef5;text-align:center;border-left:2px solid #cbd5e1;border-right:2px solid #cbd5e1;}#partsTable{table-layout:fixed;width:100%}.stock-shortage{background:#fee2e2!important;color:#b91c1c!important;font-weight:700}.part-has-shortage td.stock-shortage{background:#fecaca!important}
 #paRows tr.part-archived td{background:#e5e7eb!important;color:#7b8490!important;}
@@ -77,8 +77,12 @@ th.location-group{background:#e8eef5;text-align:center;border-left:2px solid #cb
 #paRows tr.part-archived button{opacity:.8;}.shortage-card{border:1px solid var(--line);background:white}.shortage-card .v{color:var(--text)}#partsTable th,#partsTable td{padding-left:6px;padding-right:6px;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-break:strict;vertical-align:middle}#partsTable th:nth-child(n+5):nth-child(-n+12),#partsTable td:nth-child(n+5):nth-child(-n+12){text-align:center}#partsTable th:nth-child(4),#partsTable td:nth-child(4){text-align:left;white-space:normal;overflow-wrap:anywhere;word-break:break-all;line-break:anywhere}
 
 /* 試作版 0.5.2.3：複数部品の在庫補充ウィンドウ */
-.stock-use-actions{display:flex;flex-direction:column;gap:4px;align-items:stretch}
-.stock-use-actions button{white-space:nowrap}
+.stock-use-tools{display:grid;grid-template-columns:190px 90px minmax(90px,auto);grid-template-rows:auto auto;column-gap:6px;row-gap:4px;align-items:center;margin-left:auto}
+.stock-use-tools>input:first-child{grid-column:1;grid-row:1;width:190px;min-width:0}
+.stock-use-tools>input[type=number]{grid-column:2;grid-row:1;width:90px}
+.stock-use-tools>select{grid-column:3;grid-row:1;min-width:90px}
+.stock-use-actions{grid-column:1;grid-row:2;display:grid;grid-template-columns:1fr;gap:4px;width:100%;align-items:stretch}
+#parts .stock-use-actions button{display:block;width:100%;min-height:40px;padding:10px 14px;font-size:inherit;line-height:20px;white-space:nowrap}
 .dialog:has(.replenish-dialog){width:min(1120px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:hidden;display:flex;flex-direction:column}
 #modalBody:has(.replenish-dialog){display:flex;flex:1;min-height:0;flex-direction:column;overflow:hidden}
 .replenish-dialog{display:flex;flex:1;min-height:0;flex-direction:column;gap:10px}
