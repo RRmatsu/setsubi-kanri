@@ -25,15 +25,12 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 @keyframes modalTicker{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 @media(prefers-reduced-motion:reduce){.modal-warning span{animation:none;padding:9px 12px}}
 .hidden{display:none!important}.modal{position:fixed;inset:0;background:#10223599;display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}.dialog{background:white;border-radius:14px;padding:20px;width:min(650px,100%);max-height:90vh;overflow:auto}.dialog h2{margin-top:0}.dialog:has(.repair-detail){width:min(980px,calc(100vw - 32px));max-height:calc(100vh - 24px);overflow:auto;padding:18px 22px;}
+.repair-detail-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;}
+.repair-detail-table th,.repair-detail-table td{border:1px solid #555;padding:10px 12px;vertical-align:top;overflow-wrap:anywhere;}
+.repair-detail-table th{width:34mm;background:#f0f0f0;color:#203040;text-align:left;font-weight:700;}
+.repair-detail-table td{white-space:normal;background:#fff;line-height:1.6;}
+.repair-detail-table tr:nth-child(4) td,.repair-detail-table tr:nth-child(5) td,.repair-detail-table tr:nth-child(6) td,.repair-detail-table tr:nth-child(8) td{min-height:70px;}
 .dialog:has(form[onsubmit*="saveRecord"]){width:min(980px,calc(100vw - 32px));max-height:calc(100vh - 24px);overflow:auto;padding:18px 22px;}
-.repair-edit-sheet{width:100%;}
-.repair-edit-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;}
-.repair-edit-table th,.repair-edit-table td{border:1px solid #555;padding:8px 10px;vertical-align:middle;}
-.repair-edit-table th{width:34mm;background:#f0f0f0;color:#203040;text-align:left;font-weight:700;}
-.repair-edit-table td{background:#fff;}
-.repair-edit-table input,.repair-edit-table select,.repair-edit-table textarea{display:block;width:100%;max-width:none;min-width:0;border:1px solid #aeb8c4;border-radius:4px;padding:8px 9px;background:#fff;font:inherit;}
-.repair-edit-table textarea{min-height:90px;resize:vertical;}
-.repair-edit-table .repair-edit-tall td{padding:6px 8px;}
 .qrbox{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:12px}.qrbox img{width:180px;height:180px;object-fit:contain;border:1px solid var(--line);padding:8px}
 footer{padding:22px;text-align:center;color:var(--muted);font-size:11px}
 @media(max-width:760px){.wrap{padding:12px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.gridform{grid-template-columns:1fr}.field.full{grid-column:auto}header{padding:15px}.tab{flex:1}.card,.panel{padding:13px}table{min-width:650px}}
@@ -52,7 +49,7 @@ footer{padding:22px;text-align:center;color:var(--muted);font-size:11px}
 .stock-location-fields input{width:100%;padding:8px 7px;}
 #partsTable thead tr:nth-child(2) th:first-child,#partsTable tbody td:nth-child(5){text-align:center;vertical-align:middle;}
 .dialog:has(input[name="honshaMax"]) .actions{margin-top:14px;position:sticky;bottom:-18px;background:white;padding:10px 0 2px;z-index:1;}
-@media(max-width:760px){.dialog:has(input[name="honshaMax"]),.dialog:has(.repair-detail),.dialog:has(form[onsubmit*="saveRecord"]){width:calc(100vw - 16px);padding:14px}.dialog:has(input[name="honshaMax"]) .gridform{grid-template-columns:repeat(2,minmax(0,1fr))}.stock-location-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.repair-edit-table th{width:26mm;padding:7px 6px}.repair-edit-table td{padding:6px}}
+@media(max-width:760px){.dialog:has(input[name="honshaMax"]),.dialog:has(.repair-detail),.dialog:has(form[onsubmit*="saveRecord"]){width:calc(100vw - 16px);padding:14px}.dialog:has(input[name="honshaMax"]) .gridform{grid-template-columns:repeat(2,minmax(0,1fr))}.stock-location-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.repair-detail-table th{width:26mm;padding:7px 6px}.repair-detail-table td{padding:7px 8px}}
 .dialog:has(.equipment-detail){width:min(1200px,calc(100vw - 32px));height:90vh;max-height:90vh;overflow:hidden;display:flex;flex-direction:column;}
 .dialog:has(.equipment-detail) #modalBody{display:flex;flex:1;min-height:0;flex-direction:column;overflow:hidden;}
 .equipment-detail{display:flex;flex:1;min-height:0;flex-direction:column;}
@@ -382,17 +379,12 @@ function showQR(id){
 }
 function showRepairDetail(id){
  const x=db.repairs.find(r=>r._id===id);if(!x)return;
- const escLine=v=>esc(v||'').replace(/\n/g,'<br>');
+ const escLine=v=>esc(v||'').replace(/\\n/g,'<br>');
+ const fields=[['発生日',x.date],['設備番号',x.equipment],['アラーム番号',x.alarmNo],['詳細',x.detail??x.issue],['原因',x.cause],['対応内容',x.action],['担当者',x.person],['メモ',x.memo]];
+ const rows=fields.map(([label,value])=>'<tr><th>'+label+'</th><td>'+escLine(value)+'</td></tr>').join('');
  document.getElementById('modalBody').innerHTML=`<h2>修理・故障 詳細</h2>
- <div class="repair-detail"><div class="gridform">
- <label class="field">発生日<div>${esc(x.date)}</div></label><label class="field">設備番号<div>${esc(x.equipment)}</div></label>
- <label class="field">職場<div>${esc(equipmentWorkplace(x.equipment))}</div></label><label class="field">型式<div>${esc(equipmentModel(x.equipment))}</div></label>
- <label class="field">アラーム番号<div>${esc(x.alarmNo)}</div></label><label class="field">担当者<div>${esc(x.person)}</div></label>
- <label class="field full">詳細<div>${escLine(x.detail??x.issue)}</div></label>
- <label class="field full">原因<div>${escLine(x.cause)}</div></label>
- <label class="field full">対応<div>${escLine(x.action)}</div></label>
- <label class="field full">メモ<div>${escLine(x.memo)}</div></label></div>
- <div class="actions"><button class="btn-edit" onclick="openRecord('repair','${esc(x._id)}')">編集</button>${x.done?'<button class="small btn-undone" onclick="reopenRecord(\'repairs\',\''+esc(x._id)+'\')">未完了に戻す</button>':'<button class="small btn-done" onclick="completeRecord(\'repairs\',\''+esc(x._id)+'\')">完了</button>'}<button class="small secondary" onclick="printRepair('${esc(x._id)}')">印刷</button><button type="button" class="secondary" onclick="closeModal()">閉じる</button></div></div>`;
+ <div class="repair-detail"><table class="repair-detail-table"><tbody>${rows}</tbody></table>
+ <div class="actions"><button class="btn-edit" onclick="openRecord('repair','${esc(x._id)}')">編集</button>${x.done?'<button class="small btn-undone" onclick="reopenRecord(\\'repairs\\',\\''+esc(x._id)+'\\')">未完了に戻す</button>':'<button class="small btn-done" onclick="completeRecord(\\'repairs\\',\\''+esc(x._id)+'\\')">完了</button>'}<button class="small secondary" onclick="printRepair('${esc(x._id)}')">印刷</button><button type="button" class="secondary" onclick="closeModal()">閉じる</button></div></div>`;
  openModal();
 }
 function printRepair(id){
@@ -406,21 +398,6 @@ function printRepair(id){
  popup.document.write('<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>@page{size:A4 portrait;margin:15mm}*{box-sizing:border-box}body{font-family:"Yu Gothic UI",Meiryo,sans-serif;color:#111;margin:0;font-size:11pt}h1{font-size:18pt;text-align:center;margin:0 0 8mm;padding-bottom:4mm;border-bottom:2px solid #333}.meta{font-size:9pt;text-align:right;margin-bottom:4mm;color:#555}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #555;padding:4mm 3mm;vertical-align:top;overflow-wrap:anywhere}th{width:34mm;background:#f0f0f0;text-align:left;font-weight:700}td{white-space:normal}tr:nth-child(3) td,tr:nth-child(4) td,tr:nth-child(5) td,tr:nth-child(7) td{height:25mm}.foot{margin-top:8mm;text-align:right;font-size:9pt;color:#555}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body><h1>修理・故障記録</h1><div class="meta">出力日：'+esc(today())+'</div><table>'+rows+'</table><div class="foot">設備保全管理システム</div><script>window.onload=()=>{window.focus();window.print()}<\/script></body></html>');
  popup.document.close();
 }
-function repairEditTableFields(editing){
- const v=k=>esc(editing[k]||'');
- return '<input type="hidden" name="_id" value="'+v('_id')+'">'+
- '<div class="repair-edit-sheet"><table class="repair-edit-table"><tbody>'+
- '<tr><th>発生日</th><td><input name="date" type="date" value="'+(esc(editing.date)||today())+'"></td></tr>'+
- '<tr><th>設備番号</th><td>'+eqOptions(editing.equipment||'')+'</td></tr>'+
- '<tr><th>職場</th><td><input name="workplace" value="'+esc(equipmentWorkplace(editing.equipment))+'" readonly placeholder="設備台帳から自動表示"></td></tr>'+
- '<tr><th>アラーム番号</th><td><input name="alarmNo" value="'+v('alarmNo')+'"></td></tr>'+
- '<tr class="repair-edit-tall"><th>詳細</th><td><textarea name="detail" placeholder="故障・アラームの詳細">'+esc(editing.detail??editing.issue??'')+'</textarea></td></tr>'+
- '<tr class="repair-edit-tall"><th>原因</th><td><textarea name="cause">'+v('cause')+'</textarea></td></tr>'+
- '<tr class="repair-edit-tall"><th>対応内容</th><td><textarea name="action">'+v('action')+'</textarea></td></tr>'+
- '<tr><th>担当者</th><td><input name="person" value="'+v('person')+'"></td></tr>'+
- '<tr class="repair-edit-tall"><th>メモ</th><td><textarea name="memo">'+v('memo')+'</textarea></td></tr>'+
- '</tbody></table></div>';
-}
 function openRecord(type,editId){
  let isI=type==='inspection',isR=type==='repair';
  let editing=editId?(isI?db.inspections.find(r=>r._id===editId):isR?db.repairs.find(r=>r._id===editId):null):null;
@@ -429,7 +406,7 @@ function openRecord(type,editId){
  let fields=isI?`${editing?`<input type="hidden" name="_id" value="${v('_id')}">`:''}<label class="field">点検日<input name="date" type="date" required value="${editing?esc(editing.date)||today():today()}"></label><label class="field">職場<input name="workplace" value="${esc(equipmentWorkplace(editing?editing.equipment:''))}" readonly placeholder="設備台帳から自動表示"></label><label class="field">設備番号${eqOptions(editing?editing.equipment:'')}</label><label class="field">点検内容<input name="content" required value="${v('content')}"></label><label class="field">結果<select name="result">${['良好','要経過観察','要修理'].map(o=>`<option${editing&&editing.result===o?' selected':''}>${o}</option>`).join('')}</select></label><label class="field full">担当者<input name="person" value="${v('person')}"></label><label class="field full">備考<textarea name="memo">${v('memo')}</textarea></label>`:
  isR?`${editing?`<input type="hidden" name="_id" value="${v('_id')}">`:''}<label class="field">発生日<input name="date" type="date" value="${editing?esc(editing.date)||today():today()}"></label><label class="field">職場<input name="workplace" value="${esc(equipmentWorkplace(editing?editing.equipment:''))}" readonly placeholder="設備台帳から自動表示"></label><label class="field">設備番号${eqOptions(editing?editing.equipment:'')}</label><label class="field">アラーム番号<input name="alarmNo" value="${v('alarmNo')}"></label><label class="field full">詳細<input name="detail" value="${editing?esc(editing.detail??editing.issue??''):''}" placeholder="故障・アラームの詳細（未入力のまま保存できます）"></label><label class="field">原因<input name="cause" value="${v('cause')}"></label><label class="field">対応内容<input name="action" value="${v('action')}"></label><label class="field">担当者<input name="person" value="${v('person')}"></label><label class="field full">メモ（状況記録用）<textarea name="memo">${v('memo')}</textarea></label>`:
  `<label class="field">型式<input name="model"></label><label class="field">名称<input name="name" required></label><label class="field">メーカー<input name="maker"></label><label class="field">管理番号<input name="id" required placeholder="例：P-001"></label><label class="field">最終購入金額<input name="lastPurchasePrice" type="number" min="0" step="1" placeholder="円"></label></div><div class="stock-location-grid"><section class="stock-location-group"><h3>本社</h3><div class="stock-location-fields"><label class="field">Max<input name="honshaMax" type="number" min="0" step="1" value="0"></label><label class="field">在庫数<input name="honshaStock" type="number" min="0" step="1" value="0"></label></div></section><section class="stock-location-group"><h3>大型</h3><div class="stock-location-fields"><label class="field">Max<input name="ogataMax" type="number" min="0" step="1" value="0"></label><label class="field">在庫数<input name="ogataStock" type="number" min="0" step="1" value="0"></label></div></section><section class="stock-location-group"><h3>可児</h3><div class="stock-location-fields"><label class="field">Max<input name="kaniMax" type="number" min="0" step="1" value="0"></label><label class="field">在庫数<input name="kaniStock" type="number" min="0" step="1" value="0"></label></div></section><section class="stock-location-group"><h3>鳥取</h3><div class="stock-location-fields"><label class="field">Max<input name="tottoriMax" type="number" min="0" step="1" value="0"></label><label class="field">在庫数<input name="tottoriStock" type="number" min="0" step="1" value="0"></label></div></section></div>`;
- document.getElementById('modalBody').innerHTML=`<h2>${title}</h2>${isR?'<p class="muted">故障発生時にまず日付と設備だけ入れて保存し、原因・対応は後から「編集」で追記できます。</p>':''}<form onsubmit="saveRecord(event,'${type}')">${isR&&editing?repairEditTableFields(editing):`<div class="gridform">${fields}</div>`}<div class="actions"><button>保存する</button><button type="button" class="secondary" onclick="closeModal()">キャンセル</button>${editing?(isI?`<button type="button" class="danger delete-action" onclick="deleteInspection('${esc(editing._id)}')">削除</button>`:`<button type="button" class="danger delete-action" onclick="deleteRepair('${esc(editing._id)}')">削除</button>`):''}</div></form>`;openModal();
+ document.getElementById('modalBody').innerHTML=`<h2>${title}</h2>${isR?'<p class="muted">故障発生時にまず日付と設備だけ入れて保存し、原因・対応は後から「編集」で追記できます。</p>':''}<form onsubmit="saveRecord(event,'${type}')"><div class="gridform">${fields}</div><div class="actions"><button>保存する</button><button type="button" class="secondary" onclick="closeModal()">キャンセル</button>${editing?(isI?`<button type="button" class="danger delete-action" onclick="deleteInspection('${esc(editing._id)}')">削除</button>`:`<button type="button" class="danger delete-action" onclick="deleteRepair('${esc(editing._id)}')">削除</button>`):''}</div></form>`;openModal();
 }
 function equipmentWorkplace(id){const x=db.equipment.find(e=>String(e.id)===String(id));return x?String(x.workplace||''):''}
 function equipmentModel(id){const x=db.equipment.find(e=>String(e.id)===String(id));return x?String(x.model||''):''}
