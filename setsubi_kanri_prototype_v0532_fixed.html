@@ -428,7 +428,7 @@ function inspectionEditTableFields(editing){
  '<tr><th>点検日</th><td><input name="date" type="date" required value="'+(esc(x.date)||today())+'"></td></tr>'+
  '<tr><th>設備番号</th><td>'+eqOptions(x.equipment||'')+'</td></tr>'+
  '<tr><th>職場</th><td><input name="workplace" value="'+esc(equipmentWorkplace(x.equipment||''))+'" readonly placeholder="設備台帳から自動表示"></td></tr>'+
- '<tr><th>型式</th><td><input name="model" value="'+esc(equipmentModel(x.equipment||''))+'" readonly placeholder="設備台帳から自動表示"></td></tr>'+
+ '<tr><th>型式</th><td>'+modelOptions(x.equipment||'',x.model||'')+'</td></tr>'+
  '<tr><th>点検内容</th><td><textarea name="content" required>'+v('content')+'</textarea></td></tr>'+
  '<tr><th>結果</th><td><select name="result">'+['良好','要経過観察','要修理'].map(o=>'<option'+(x.result===o?' selected':'')+'>'+o+'</option>').join('')+'</select></td></tr>'+
  '<tr><th>担当者</th><td><input name="person" value="'+v('person')+'"></td></tr>'+
@@ -444,7 +444,7 @@ function repairEditTableFields(editing){
  '<tr><th>発生日</th><td><input name="date" type="date" value="'+(esc(x.date)||today())+'"></td></tr>'+
  '<tr><th>設備番号</th><td>'+eqOptions(x.equipment||'')+'</td></tr>'+
  '<tr><th>職場</th><td><input name="workplace" value="'+esc(equipmentWorkplace(x.equipment||''))+'" readonly placeholder="設備台帳から自動表示"></td></tr>'+
- '<tr><th>型式</th><td><input name="model" value="'+esc(equipmentModel(x.equipment||''))+'" readonly placeholder="設備台帳から自動表示"></td></tr>'+
+ '<tr><th>型式</th><td>'+modelOptions(x.equipment||'',x.model||'')+'</td></tr>'+
  '<tr><th>アラーム番号</th><td><input name="alarmNo" value="'+v('alarmNo')+'"></td></tr>'+
  '<tr><th>詳細</th><td><textarea name="detail" placeholder="故障・アラームの詳細（未入力のまま保存できます）">'+esc(x.detail??x.issue??'')+'</textarea></td></tr>'+
  '<tr><th>原因</th><td><textarea name="cause">'+v('cause')+'</textarea></td></tr>'+
@@ -466,7 +466,29 @@ function openRecord(type,editId){
 function equipmentWorkplace(id){const x=db.equipment.find(e=>String(e.id)===String(id));return x?String(x.workplace||''):''}
 function equipmentModel(id){const x=db.equipment.find(e=>String(e.id)===String(id));return x?String(x.model||''):''}
 function updateRecordWorkplace(input){const form=input.form;const workplace=form?.elements.namedItem('workplace');if(workplace)workplace.value=equipmentWorkplace(input.value);const model=form?.elements.namedItem('model');if(model)model.value=equipmentModel(input.value)}
-function eqOptions(sel){return `<input name="equipment" list="recordEquipmentOptions" value="${esc(sel||'')}" placeholder="設備番号・名称・型式で検索" autocomplete="off" onchange="updateRecordWorkplace(this)"><datalist id="recordEquipmentOptions">${db.equipment.map(x=>`<option value="${esc(x.id)}" label="${esc(x.name)} / ${esc(x.model||'')}${x.archived?'（削除待ち）':''}"></option>`).join('')}</datalist>`}
+function updateRecordByModel(input){
+ const form=input.form,key=String(input.value||'').trim().toLocaleLowerCase();
+ const equipment=form?.elements.namedItem('equipment'),workplace=form?.elements.namedItem('workplace');
+ if(!key){if(equipment)equipment.value='';if(workplace)workplace.value='';return}
+ const matches=db.equipment.filter(x=>String(x.model||'').trim().toLocaleLowerCase()===key);
+ let found=matches.find(x=>String(x.id)===String(equipment?.value||''));
+ if(!found&&matches.length===1)found=matches[0];
+ if(!found){
+  if(matches.length>1){alert('同じ型式の設備が複数あります。設備番号を入力して選択してください。');return}
+  if(equipment)equipment.value='';
+  if(workplace)workplace.value='';
+  alert('設備台帳に該当する型式がありません。型式を確認してください。');
+  return;
+ }
+ if(equipment)equipment.value=found.id;
+ if(workplace)workplace.value=String(found.workplace||'');
+}
+function modelOptions(equipmentId,selectedModel){
+ const value=selectedModel||equipmentModel(equipmentId);
+ const models=Array.from(new Set(db.equipment.map(x=>String(x.model||'').trim()).filter(Boolean)));
+ return `<input name="model" list="recordModelOptions" value="${esc(value)}" placeholder="型式を入力・選択" autocomplete="off" onchange="updateRecordByModel(this)"><datalist id="recordModelOptions">${models.map(m=>`<option value="${esc(m)}"></option>`).join('')}</datalist>`;
+}
+function eqOptions(sel){return `<input name="equipment" list="recordEquipmentOptions" value="${esc(sel||'')}" placeholder="設備番号を入力・選択" autocomplete="off" onchange="updateRecordWorkplace(this)"><datalist id="recordEquipmentOptions">${db.equipment.map(x=>`<option value="${esc(x.id)}" label="${esc(x.name)} / ${esc(x.model||'')}${x.archived?'（削除待ち）':''}"></option>`).join('')}</datalist>`}
 
 function openPartEdit(partId){
  const targetId=String(partId??'').trim();
