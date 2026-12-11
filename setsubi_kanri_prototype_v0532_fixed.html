@@ -379,12 +379,15 @@ function showQR(id){
 }
 function showRepairDetail(id){
  const x=db.repairs.find(r=>r._id===id);if(!x)return;
- const escLine=v=>esc(v||'').replace(/\\n/g,'<br>');
+ const escLine=v=>esc(v||'').replace(/\n/g,'<br>');
  const fields=[['発生日',x.date],['設備番号',x.equipment],['アラーム番号',x.alarmNo],['詳細',x.detail??x.issue],['原因',x.cause],['対応内容',x.action],['担当者',x.person],['メモ',x.memo]];
  const rows=fields.map(([label,value])=>'<tr><th>'+label+'</th><td>'+escLine(value)+'</td></tr>').join('');
- document.getElementById('modalBody').innerHTML=`<h2>修理・故障 詳細</h2>
- <div class="repair-detail"><table class="repair-detail-table"><tbody>${rows}</tbody></table>
- <div class="actions"><button class="btn-edit" onclick="openRecord('repair','${esc(x._id)}')">編集</button>${x.done?'<button class="small btn-undone" onclick="reopenRecord(\\'repairs\\',\\''+esc(x._id)+'\\')">未完了に戻す</button>':'<button class="small btn-done" onclick="completeRecord(\\'repairs\\',\\''+esc(x._id)+'\\')">完了</button>'}<button class="small secondary" onclick="printRepair('${esc(x._id)}')">印刷</button><button type="button" class="secondary" onclick="closeModal()">閉じる</button></div></div>`;
+ const stateButton=x.done?'<button class="small btn-undone" onclick="reopenRecord(\'repairs\',\''+esc(x._id)+'\')">未完了に戻す</button>':'<button class="small btn-done" onclick="completeRecord(\'repairs\',\''+esc(x._id)+'\')">完了</button>';
+ document.getElementById('modalBody').innerHTML='<h2>修理・故障 詳細</h2>'+
+ '<div class="repair-detail"><table class="repair-detail-table"><tbody>'+rows+'</tbody></table>'+
+ '<div class="actions"><button class="btn-edit" onclick="openRecord(\'repair\',\''+esc(x._id)+'\')">編集</button>'+stateButton+
+ '<button class="small secondary" onclick="printRepair(\''+esc(x._id)+'\')">印刷</button>'+
+ '<button type="button" class="secondary" onclick="closeModal()">閉じる</button></div></div>';
  openModal();
 }
 function printRepair(id){
