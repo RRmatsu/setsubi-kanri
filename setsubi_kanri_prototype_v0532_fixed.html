@@ -186,7 +186,7 @@ function render(){
  document.getElementById("statShortage").textContent=shortageCount;
  const fill=(id,rows,empty)=>document.getElementById(id).innerHTML=rows||`<tr><td colspan="8" class="empty">${empty}</td></tr>`;
  let q=(document.getElementById('eqSearch')?.value||'').toLowerCase();
- const tableSrc={equipment:db.equipment,inspections:db.inspections.filter(x=>!x.done).map(x=>({...x,workplace:equipmentWorkplace(x.equipment),model:equipmentModel(x.equipment)})),inspectionsHistory:db.inspections.filter(x=>x.done).map(x=>({...x,workplace:equipmentWorkplace(x.equipment),model:equipmentModel(x.equipment)})),repairs:db.repairs.filter(x=>!x.done).map(x=>({...x,workplace:equipmentWorkplace(x.equipment),model:equipmentModel(x.equipment)})),repairsHistory:db.repairs.filter(x=>x.done).map(x=>({...x,workplace:equipmentWorkplace(x.equipment),model:equipmentModel(x.equipment)})),parts:db.parts};
+ const tableSrc={equipment:db.equipment,inspections:db.inspections.filter(x=>!x.done).map(x=>({...x,workplace:equipmentWorkplace(x.equipment),model:equipmentModel(x.equipment)})),inspectionsHistory:db.inspections.filter(x=>x.done).map(x=>({...x,workplace:equipmentWorkplace(x.equipment),model:equipmentModel(x.equipment)})),repairs:db.repairs.filter(x=>!x.done).map(x=>({...x,detail:x.detail??x.issue??'',workplace:equipmentWorkplace(x.equipment),model:equipmentModel(x.equipment)})),repairsHistory:db.repairs.filter(x=>x.done).map(x=>({...x,detail:x.detail??x.issue??'',workplace:equipmentWorkplace(x.equipment),model:equipmentModel(x.equipment)})),parts:db.parts};
  const jsStr=v=>String(v).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
  const attr=v=>String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
  Object.entries(tableFilterDefs).forEach(([table,defs])=>{defs.forEach(([key,label])=>{
@@ -373,7 +373,7 @@ function showQR(id){
 }
 function showRepairDetail(id){
  const x=db.repairs.find(r=>r._id===id);if(!x)return;
- const escLine=v=>esc(v||'').replace(/\\n/g,'<br>');
+ const escLine=v=>esc(v||'').replace(/\n/g,'<br>');
  document.getElementById('modalBody').innerHTML=`<h2>修理・故障 詳細</h2>
  <div class="gridform">
  <label class="field">発生日<div>${esc(x.date)}</div></label><label class="field">設備番号<div>${esc(x.equipment)}</div></label>
