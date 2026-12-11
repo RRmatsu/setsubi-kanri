@@ -77,9 +77,9 @@ th.location-group{background:#e8eef5;text-align:center;border-left:2px solid #cb
 </style>
 </head>
 <body>
-<header><div><h1>設備保全管理システム（仮）</h1><small>試作版 0.4.4.1 ／ このPCのブラウザー内にデータを保存</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" onclick="document.getElementById('importFile').click()">データを読み込む</button><button class="secondary" onclick="exportData()">データを書き出す</button><input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)"></div></header>
+<header><div><h1>設備保全管理システム（仮）</h1><small>試作版 0.5.1.1 ／ このPCのブラウザー内にデータを保存</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" onclick="exportData()">Excel出力</button></div></header>
 <div class="wrap">
-<div id="storageNotice" class="notice hidden"><b>一時保存モード：</b>このプレビュー環境ではブラウザー保存領域が使えないため、データは画面を開いている間だけ保持されます。画面を閉じる前に「データを書き出す」でバックアップしてください。ダウンロードしたHTMLをEdgeで直接開くと通常保存できる場合があります。</div>
+<div id="storageNotice" class="notice hidden"><b>一時保存モード：</b>このプレビュー環境ではブラウザー保存領域が使えないため、データは画面を開いている間だけ保持されます。画面を閉じると入力内容が失われるため、必要な内容は別途控えてください。ダウンロードしたHTMLをEdgeで直接開くと通常保存できる場合があります。</div>
 <div class="cards">
  <div class="card"><div class="k">点検ToDo</div><div class="v" id="statIn">0</div></div>
  <div class="card"><div class="k">修理ToDo</div><div class="v" id="statRe">0</div></div>
@@ -105,7 +105,7 @@ th.location-group{background:#e8eef5;text-align:center;border-left:2px solid #cb
 <section id="repairsHistory" class="panel page hidden"><h2>修理・故障履歴</h2><div class="toolbar"><input id="reSearchH" placeholder="設備番号・故障内容で検索" oninput="render()"><button class="secondary" onclick="clearTableFilters('repairsHistory')">絞込解除</button></div><div class="tablewrap"><table><thead><tr><th><span class="thfilter">発生日 <button id="filterBtn_repairsHistory_date" onclick="toggleFilterMenu(event,'repairsHistory','date')">▼</button><div id="filterMenu_repairsHistory_date" class="filtermenu hidden"></div></span></th><th><span class="thfilter">設備番号 <button id="filterBtn_repairsHistory_equipment" onclick="toggleFilterMenu(event,'repairsHistory','equipment')">▼</button><div id="filterMenu_repairsHistory_equipment" class="filtermenu hidden"></div></span></th><th><span class="thfilter">故障・アラーム <button id="filterBtn_repairsHistory_issue" onclick="toggleFilterMenu(event,'repairsHistory','issue')">▼</button><div id="filterMenu_repairsHistory_issue" class="filtermenu hidden"></div></span></th><th>原因・対応</th><th><span class="thfilter">担当者 <button id="filterBtn_repairsHistory_person" onclick="toggleFilterMenu(event,'repairsHistory','person')">▼</button><div id="filterMenu_repairsHistory_person" class="filtermenu hidden"></div></span></th><th>操作</th></tr></thead><tbody id="reHRows"></tbody></table></div><p class="muted">「未完了」を押すと修理・故障へ戻ります。</p></section>
 <section id="parts" class="panel page hidden"><h2>部品管理</h2><div class="toolbar"><input id="paSearch" placeholder="型式・名称・メーカー・管理番号で検索" oninput="render()"><button class="secondary" onclick="clearTableFilters('parts')">絞込解除</button><button class="btn-add" onclick="openRecord('part')">＋ 部品を登録</button><span class="stock-use-tools"><input id="stockUsePart" list="stockUsePartOptions" placeholder="使用部品（番号・名称・型式）"><datalist id="stockUsePartOptions"></datalist><input id="stockUseQty" type="number" min="1" step="1" placeholder="使用個数" aria-label="使用個数"><select id="stockUseLocation" aria-label="使用場所"><option value="honshaStock">本社</option><option value="ogataStock">大型</option><option value="kaniStock">可児</option><option value="tottoriStock">鳥取</option></select><button class="btn-add" type="button" onclick="consumePartStock()">実装</button></span></div><div class="tablewrap"><table id="partsTable"><colgroup><col style="width:15%"><col style="width:15%"><col style="width:8%"><col style="width:8%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:7%"><col style="width:7%"></colgroup><thead><tr><th rowspan="2"><span class="thfilter">型式 <button id="filterBtn_parts_model" onclick="toggleFilterMenu(event,'parts','model')">▼</button><div id="filterMenu_parts_model" class="filtermenu hidden"></div></span></th><th rowspan="2"><span class="thfilter">名称 <button id="filterBtn_parts_name" onclick="toggleFilterMenu(event,'parts','name')">▼</button><div id="filterMenu_parts_name" class="filtermenu hidden"></div></span></th><th rowspan="2"><span class="thfilter">メーカー <button id="filterBtn_parts_maker" onclick="toggleFilterMenu(event,'parts','maker')">▼</button><div id="filterMenu_parts_maker" class="filtermenu hidden"></div></span></th><th rowspan="2"><span class="thfilter"><span>管理<br>番号</span> <button id="filterBtn_parts_id" onclick="toggleFilterMenu(event,'parts','id')">▼</button><div id="filterMenu_parts_id" class="filtermenu hidden"></div></span></th><th colspan="2" class="location-group">本社</th><th colspan="2" class="location-group">大型</th><th colspan="2" class="location-group">可児</th><th colspan="2" class="location-group">鳥取</th><th rowspan="2">最終購入金額</th><th rowspan="2">操作</th></tr><tr><th>Max</th><th>在庫数</th><th>Max</th><th>在庫数</th><th>Max</th><th>在庫数</th><th>Max</th><th>在庫数</th></tr></thead><tbody id="paRows"></tbody></table></div></section>
 </div>
-<footer>設備保全管理システム 試作版 0.4.4 </footer>
+<footer>設備保全管理システム 試作版 0.5.1.1 </footer>
 <div id="modal" class="modal hidden" onclick="handleModalBackdropClick(event)"><div class="dialog"><div id="modalWarning" class="modal-warning hidden" role="status" aria-live="polite"><span>保存するかキャンセルを押してください</span></div><div id="modalBody"></div></div></div>
 <script>
 const KEY='setsubiKanriPrototype01';
@@ -404,8 +404,146 @@ function closeModal(){
  if(warning)warning.classList.add('hidden');
  if(modalWarningTimer){clearTimeout(modalWarningTimer);modalWarningTimer=null}
 }
-function importData(e){const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(!d||!Array.isArray(d.equipment)||!Array.isArray(d.inspections)||!Array.isArray(d.repairs)||!Array.isArray(d.parts))throw new Error('形式が違います');if(!confirm('現在のデータを読み込んだデータで置き換えます。事前に書き出しを行いましたか？'))return;db={equipment:d.equipment,inspections:d.inspections,repairs:d.repairs,parts:d.parts,equipmentParts:Array.isArray(d.equipmentParts)?d.equipmentParts:[]};save();alert('データを読み込みました');}catch(err){alert('読み込みに失敗しました。設備管理アプリから書き出したJSONファイルを選択してください。')}e.target.value='';};reader.readAsText(file)}
-function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='設備管理データ_'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
+function xlsxColName(n) {
+  let out="";
+  while(n>0){const rem=(n-1)%26;out=String.fromCharCode(65+rem)+out;n=Math.floor((n-1)/26);}
+  return out;
+}
+
+function xlsxXmlEscape(value) {
+  return String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");
+}
+
+function xlsxCrc32(bytes) {
+  let crc=0xffffffff;
+  for(let i=0;i<bytes.length;i++){
+    crc^=bytes[i];
+    for(let j=0;j<8;j++)crc=(crc&1)?(crc>>>1)^0xedb88320:crc>>>1;
+  }
+  return (crc^0xffffffff)>>>0;
+}
+
+function xlsxMakeStoredZip(entries) {
+  const encoder=new TextEncoder(),locals=[],centrals=[];
+  let localOffset=0,centralSize=0;
+  for(const [name,content] of entries){
+    const nameBytes=encoder.encode(name),dataBytes=encoder.encode(content),crc=xlsxCrc32(dataBytes);
+    const local=new Uint8Array(30+nameBytes.length+dataBytes.length),ldv=new DataView(local.buffer);
+    ldv.setUint32(0,0x04034b50,true);ldv.setUint16(4,20,true);ldv.setUint16(6,0,true);ldv.setUint16(8,0,true);
+    ldv.setUint16(10,0,true);ldv.setUint16(12,0x0021,true);ldv.setUint32(14,crc,true);
+    ldv.setUint32(18,dataBytes.length,true);ldv.setUint32(22,dataBytes.length,true);
+    ldv.setUint16(26,nameBytes.length,true);ldv.setUint16(28,0,true);
+    local.set(nameBytes,30);local.set(dataBytes,30+nameBytes.length);locals.push(local);
+
+    const central=new Uint8Array(46+nameBytes.length),cdv=new DataView(central.buffer);
+    cdv.setUint32(0,0x02014b50,true);cdv.setUint16(4,20,true);cdv.setUint16(6,20,true);
+    cdv.setUint16(8,0,true);cdv.setUint16(10,0,true);cdv.setUint16(12,0,true);cdv.setUint16(14,0x0021,true);
+    cdv.setUint32(16,crc,true);cdv.setUint32(20,dataBytes.length,true);cdv.setUint32(24,dataBytes.length,true);
+    cdv.setUint16(28,nameBytes.length,true);cdv.setUint16(30,0,true);cdv.setUint16(32,0,true);
+    cdv.setUint16(34,0,true);cdv.setUint16(36,0,true);cdv.setUint32(38,0,true);cdv.setUint32(42,localOffset,true);
+    central.set(nameBytes,46);centrals.push(central);
+    localOffset+=local.length;centralSize+=central.length;
+  }
+  const end=new Uint8Array(22),edv=new DataView(end.buffer);
+  edv.setUint32(0,0x06054b50,true);edv.setUint16(4,0,true);edv.setUint16(6,0,true);
+  edv.setUint16(8,entries.length,true);edv.setUint16(10,entries.length,true);
+  edv.setUint32(12,centralSize,true);edv.setUint32(16,localOffset,true);edv.setUint16(20,0,true);
+  const total=localOffset+centralSize+end.length,out=new Uint8Array(total);
+  let pos=0;for(const part of locals){out.set(part,pos);pos+=part.length;}
+  for(const part of centrals){out.set(part,pos);pos+=part.length;}
+  out.set(end,pos);
+  return out;
+}
+
+function xlsxCellXml(value,cellRef,isHeader) {
+  const style=isHeader?' s="1"':"";
+  if(value===null||value===undefined||value==="")return `<c r="${cellRef}"${style}/>`;
+  if(typeof value==="number"&&Number.isFinite(value))return `<c r="${cellRef}"${style}><v>${value}</v></c>`;
+  return `<c r="${cellRef}"${style} t="inlineStr"><is><t xml:space="preserve">${xlsxXmlEscape(value)}</t></is></c>`;
+}
+
+function xlsxWorksheetXml(headers,rows) {
+  const matrix=[headers,...rows],lastCol=xlsxColName(Math.max(1,headers.length)),lastRow=Math.max(1,matrix.length);
+  const widths=headers.map((header,index)=>{
+    const samples=[header,...rows.map(row=>row[index]??"")];
+    const maxLen=Math.max(10,...samples.map(value=>Array.from(String(value??"")).length));
+    return Math.min(34,Math.max(12,maxLen*1.6));
+  });
+  const cols=widths.map((width,index)=>`<col min="${index+1}" max="${index+1}" width="${width.toFixed(1)}" customWidth="1"/>`).join("");
+  const sheetRows=matrix.map((row,rowIndex)=>{
+    const cells=headers.map((_,colIndex)=>xlsxCellXml(row[colIndex]??"",xlsxColName(colIndex+1)+(rowIndex+1),rowIndex===0)).join("");
+    return `<row r="${rowIndex+1}"${rowIndex===0?' ht="25" customHeight="1"':""}>${cells}</row>`;
+  }).join("");
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
+<sheetFormatPr defaultRowHeight="19"/><cols>${cols}</cols><sheetData>${sheetRows}</sheetData>
+<autoFilter ref="A1:${lastCol}${lastRow}"/><pageMargins left="0.25" right="0.25" top="0.5" bottom="0.5" header="0.2" footer="0.2"/>
+</worksheet>`;
+}
+
+function xlsxDownloadBlob(sheetName,headers,rows) {
+  const workbook=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${xlsxXmlEscape(sheetName)}" sheetId="1" r:id="rId1"/></sheets></workbook>`;
+  const style=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<fonts count="2"><font><sz val="11"/><name val="Yu Gothic"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Yu Gothic"/></font></fonts>
+<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF17324D"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/><xf numFmtId="0" fontId="1" fillId="1" borderId="0" applyFont="1" applyFill="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf></cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const entries=[
+    ["[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+    ["_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ["xl/workbook.xml",workbook],
+    ["xl/_rels/workbook.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ["xl/styles.xml",style],
+    ["xl/worksheets/sheet1.xml",xlsxWorksheetXml(headers,rows)]
+  ];
+  return new Blob([xlsxMakeStoredZip(entries)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+
+function exportData() {
+  const activeTab=document.querySelector(".tab.active")?.dataset.tab;
+  const page=document.getElementById(activeTab)||document.querySelector(".page:not(.hidden)");
+  const table=page?.querySelector(".tablewrap table");
+  if(!page||!table){alert("Excelに出力する帳簿ページを表示してください。");return;}
+  const sheetNames={equipment:"設備台帳",inspections:"点検管理",inspectionsHistory:"点検管理履歴",repairs:"修理・故障",repairsHistory:"修理・故障履歴",parts:"部品管理"};
+  const sheetName=sheetNames[page.id]||"帳簿";
+  let headers=[],rows=[];
+  const bodyRows=Array.from(table.tBodies[0]?.rows||[]).filter(row=>!row.querySelector(".empty")&&!(row.cells.length===1&&row.cells[0].colSpan>1));
+  if(page.id==="parts"){
+    headers=["型式","名称","メーカー","管理番号","本社 Max","本社 在庫数","大型 Max","大型 在庫数","可児 Max","可児 在庫数","鳥取 Max","鳥取 在庫数","最終購入金額"];
+    rows=bodyRows.map(row=>{
+      const id=(row.cells[3]?.innerText||"").trim();
+      const part=db.parts.find(item=>String(item.id??"").trim()===id);
+      if(!part)return null;
+      const numeric=value=>value===null||value===undefined||value===""?"":Number.isFinite(Number(value))?Number(value):String(value);
+      return [part.model??"",part.name??"",part.maker??"",part.id??"",
+        numeric(part.honshaMax??0),numeric(part.honshaStock??part.stock??0),
+        numeric(part.ogataMax??0),numeric(part.ogataStock??0),
+        numeric(part.kaniMax??0),numeric(part.kaniStock??0),
+        numeric(part.tottoriMax??0),numeric(part.tottoriStock??0),
+        numeric(part.lastPurchasePrice??"")];
+    }).filter(Boolean);
+  }else{
+    const headerCells=Array.from(table.tHead?.rows[0]?.cells||[]);
+    headers=headerCells.map(cell=>{
+      const copy=cell.cloneNode(true);
+      copy.querySelectorAll("button,.filtermenu").forEach(node=>node.remove());
+      return (copy.innerText||copy.textContent||"").replace(/\s+/g," ").trim();
+    });
+    if(headers.length&&headers[headers.length-1]==="操作")headers.pop();
+    rows=bodyRows.map(row=>Array.from(row.cells).slice(0,headers.length).map(cell=>(cell.innerText||cell.textContent||"").replace(/\u00a0/g," ").trim()));
+  }
+  if(!headers.length){alert("帳簿の見出しを取得できませんでした。");return;}
+  const blob=xlsxDownloadBlob(sheetName,headers,rows);
+  const url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download=`設備管理_${sheetName}_${today()}.xlsx`;
+  document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
 render();
 updateStorageNotice();
 </script>
