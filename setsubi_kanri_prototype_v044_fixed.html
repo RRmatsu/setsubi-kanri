@@ -146,6 +146,7 @@ function today(){return new Date().toISOString().slice(0,10)}
 function tab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==name))}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
 function render(){
+ const useOptions=document.getElementById('stockUsePartOptions');if(useOptions)useOptions.innerHTML=db.parts.filter(p=>!p.archived).map(p=>'<option value="'+esc(p.id)+'" label="'+esc(p.name)+' / '+esc(p.model||'')+'"></option>').join('');
  document.getElementById('statIn').textContent=db.inspections.filter(x=>!x.done).length;document.getElementById('statRe').textContent=db.repairs.filter(x=>!x.done).length;
  const stockLocations=[["honshaMax","honshaStock"],["ogataMax","ogataStock"],["kaniMax","kaniStock"],["tottoriMax","tottoriStock"]];
  const isShortage=(part,maxKey,stockKey)=>Number(part[maxKey]??0)>Number(part[stockKey]??(stockKey==="honshaStock"?(part.stock??0):0));
