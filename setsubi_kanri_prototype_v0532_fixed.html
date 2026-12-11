@@ -427,7 +427,7 @@ function inspectionEditTableFields(editing){
  '<div class="inspection-edit-sheet"><table class="inspection-edit-table"><tbody>'+
  '<tr><th>点検日</th><td><input name="date" type="date" required value="'+(esc(x.date)||today())+'"></td></tr>'+
  '<tr><th>設備番号</th><td>'+eqOptions(x.equipment||'')+'</td></tr>'+
- '<tr><th>職場</th><td><input name="workplace" value="'+esc(equipmentWorkplace(x.equipment||''))+'" readonly placeholder="設備台帳から自動表示"></td></tr>'+
+ '<tr><th>職場</th><td>'+workplaceOptions(x.equipment||'')+'</td></tr>'+
  '<tr><th>型式</th><td>'+modelOptions(x.equipment||'')+'</td></tr>'+
  '<tr><th>点検内容</th><td><textarea name="content" required>'+v('content')+'</textarea></td></tr>'+
  '<tr><th>結果</th><td><select name="result">'+['良好','要経過観察','要修理'].map(o=>'<option'+(x.result===o?' selected':'')+'>'+o+'</option>').join('')+'</select></td></tr>'+
@@ -443,7 +443,7 @@ function repairEditTableFields(editing){
  '<div class="repair-edit-sheet"><table class="repair-edit-table"><tbody>'+
  '<tr><th>発生日</th><td><input name="date" type="date" value="'+(esc(x.date)||today())+'"></td></tr>'+
  '<tr><th>設備番号</th><td>'+eqOptions(x.equipment||'')+'</td></tr>'+
- '<tr><th>職場</th><td><input name="workplace" value="'+esc(equipmentWorkplace(x.equipment||''))+'" readonly placeholder="設備台帳から自動表示"></td></tr>'+
+ '<tr><th>職場</th><td>'+workplaceOptions(x.equipment||'')+'</td></tr>'+
  '<tr><th>型式</th><td>'+modelOptions(x.equipment||'')+'</td></tr>'+
  '<tr><th>アラーム番号</th><td><input name="alarmNo" value="'+v('alarmNo')+'"></td></tr>'+
  '<tr><th>詳細</th><td><textarea name="detail" placeholder="故障・アラームの詳細（未入力のまま保存できます）">'+esc(x.detail??x.issue??'')+'</textarea></td></tr>'+
@@ -482,6 +482,27 @@ function updateRecordByModel(input){
  }
  if(equipment)equipment.value=found.id;
  if(workplace)workplace.value=String(found.workplace||'');
+}
+function updateRecordByWorkplace(input){
+ const form=input.form,key=String(input.value||'').trim().toLocaleLowerCase();
+ const equipment=form?.elements.namedItem('equipment'),model=form?.elements.namedItem('model');
+ if(!key){if(equipment)equipment.value='';if(model)model.value='';return}
+ const matches=db.equipment.filter(x=>String(x.workplace||'').trim().toLocaleLowerCase()===key);
+ const current=matches.find(x=>String(x.id)===String(equipment?.value||''));
+ if(current){if(model)model.value=String(current.model||'');return}
+ if(matches.length===1){
+  if(equipment)equipment.value=matches[0].id;
+  if(model)model.value=String(matches[0].model||'');
+  return;
+ }
+ if(equipment)equipment.value='';
+ if(model)model.value='';
+ if(matches.length>1)alert('同じ職場に複数の設備があります。設備番号または型式を入力・選択してください。');
+}
+function workplaceOptions(equipmentId){
+ const value=equipmentWorkplace(equipmentId);
+ const workplaces=Array.from(new Set(db.equipment.map(x=>String(x.workplace||'').trim()).filter(Boolean)));
+ return `<input name="workplace" list="recordWorkplaceOptions" value="${esc(value)}" placeholder="職場を入力・選択" autocomplete="off" onchange="updateRecordByWorkplace(this)"><datalist id="recordWorkplaceOptions">${workplaces.map(w=>`<option value="${esc(w)}"></option>`).join('')}</datalist>`;
 }
 function modelOptions(equipmentId){
  const value=equipmentModel(equipmentId);
