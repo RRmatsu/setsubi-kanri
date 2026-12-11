@@ -534,7 +534,7 @@ function updatePart(e){
  save();
  closeModal();
 }
-function saveRecord(e,type){e.preventDefault();let o=Object.fromEntries(new FormData(e.target).entries());if(type==='inspection'||type==='repair'){o.workplace=equipmentWorkplace(o.equipment);o.model=equipmentModel(o.equipment);}if(type==='repair'){o.detail=o.detail??o.issue??'';delete o.issue;}let key=type==='inspection'?'inspections':type==='repair'?'repairs':'parts';if(type==='part'&&db.parts.some(x=>x.id===o.id)){alert('同じ部品番号が既に登録されています');return}
+function saveRecord(e,type){e.preventDefault();let o=Object.fromEntries(new FormData(e.target).entries());if(type==='inspection'||type==='repair'){const linkedEquipment=db.equipment.find(e=>String(e.id)===String(o.equipment));if(linkedEquipment){o.workplace=String(linkedEquipment.workplace||'');o.model=String(linkedEquipment.model||'');}}if(type==='repair'){o.detail=o.detail??o.issue??'';delete o.issue;}let key=type==='inspection'?'inspections':type==='repair'?'repairs':'parts';if(type==='part'&&db.parts.some(x=>x.id===o.id)){alert('同じ部品番号が既に登録されています');return}
 if(o._id){let i=db[key].findIndex(r=>r._id===o._id);if(i>=0){let done=db[key][i].done;o.done=done;db[key][i]=o;save();closeModal();return}delete o._id}
 o._id=o._id||('rec'+Math.random().toString(36).slice(2,10));db[key].push(o);save();closeModal()}
 function consumePartStock(){
