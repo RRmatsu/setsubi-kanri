@@ -398,7 +398,7 @@ function showQR(id){
 function showRepairDetail(id){
  const x=db.repairs.find(r=>r._id===id);if(!x)return;
  const escLine=v=>esc(v||'').replace(/\n/g,'<br>');
- const fields=[['発生日',x.date],['設備番号',x.equipment],['アラーム番号',x.alarmNo],['詳細',x.detail??x.issue],['原因',x.cause],['対応内容',x.action],['担当者',x.person],['メモ',x.memo]];
+ const fields=[['発生日',x.date],['設備番号',x.equipment],['職場',equipmentWorkplace(x.equipment)],['型式',equipmentModel(x.equipment)],['アラーム番号',x.alarmNo],['詳細',x.detail??x.issue],['原因',x.cause],['対応内容',x.action],['担当者',x.person],['メモ',x.memo]];
  const rows=fields.map(([label,value])=>'<tr><th>'+label+'</th><td>'+escLine(value)+'</td></tr>').join('');
  document.getElementById('modalBody').innerHTML='<h2>修理・故障 詳細</h2>'+
  '<div class="repair-detail"><table class="repair-detail-table"><tbody>'+rows+'</tbody></table>'+
@@ -412,7 +412,7 @@ function printRepair(id){
  const x=db.repairs.find(r=>r._id===id);if(!x)return;
  const popup=window.open('','_blank');
  if(!popup){alert('印刷画面を開けませんでした。ポップアップを許可してください。');return}
- const fields=[['発生日',x.date],['設備番号',x.equipment],['アラーム番号',x.alarmNo],['詳細',x.detail??x.issue],['原因',x.cause],['対応内容',x.action],['担当者',x.person],['メモ',x.memo]];
+ const fields=[['発生日',x.date],['設備番号',x.equipment],['職場',equipmentWorkplace(x.equipment)],['型式',equipmentModel(x.equipment)],['アラーム番号',x.alarmNo],['詳細',x.detail??x.issue],['原因',x.cause],['対応内容',x.action],['担当者',x.person],['メモ',x.memo]];
  const rows=fields.map(([label,value])=>'<tr><th>'+esc(label)+'</th><td>'+esc(value||'').replace(/\n/g,'<br>')+'</td></tr>').join('');
  const title='修理・故障記録_'+(x.equipment||'設備番号未設定')+'_'+(x.date||'日付未設定');
  popup.document.open();
@@ -428,6 +428,7 @@ function inspectionEditTableFields(editing){
  '<tr><th>点検日</th><td><input name="date" type="date" required value="'+(esc(x.date)||today())+'"></td></tr>'+
  '<tr><th>設備番号</th><td>'+eqOptions(x.equipment||'')+'</td></tr>'+
  '<tr><th>職場</th><td><input name="workplace" value="'+esc(equipmentWorkplace(x.equipment||''))+'" readonly placeholder="設備台帳から自動表示"></td></tr>'+
+ '<tr><th>型式</th><td><input name="model" value="'+esc(equipmentModel(x.equipment||''))+'" readonly placeholder="設備台帳から自動表示"></td></tr>'+
  '<tr><th>点検内容</th><td><textarea name="content" required>'+v('content')+'</textarea></td></tr>'+
  '<tr><th>結果</th><td><select name="result">'+['良好','要経過観察','要修理'].map(o=>'<option'+(x.result===o?' selected':'')+'>'+o+'</option>').join('')+'</select></td></tr>'+
  '<tr><th>担当者</th><td><input name="person" value="'+v('person')+'"></td></tr>'+
@@ -442,6 +443,8 @@ function repairEditTableFields(editing){
  '<div class="repair-edit-sheet"><table class="repair-edit-table"><tbody>'+
  '<tr><th>発生日</th><td><input name="date" type="date" value="'+(esc(x.date)||today())+'"></td></tr>'+
  '<tr><th>設備番号</th><td>'+eqOptions(x.equipment||'')+'</td></tr>'+
+ '<tr><th>職場</th><td><input name="workplace" value="'+esc(equipmentWorkplace(x.equipment||''))+'" readonly placeholder="設備台帳から自動表示"></td></tr>'+
+ '<tr><th>型式</th><td><input name="model" value="'+esc(equipmentModel(x.equipment||''))+'" readonly placeholder="設備台帳から自動表示"></td></tr>'+
  '<tr><th>アラーム番号</th><td><input name="alarmNo" value="'+v('alarmNo')+'"></td></tr>'+
  '<tr><th>詳細</th><td><textarea name="detail" placeholder="故障・アラームの詳細（未入力のまま保存できます）">'+esc(x.detail??x.issue??'')+'</textarea></td></tr>'+
  '<tr><th>原因</th><td><textarea name="cause">'+v('cause')+'</textarea></td></tr>'+
@@ -462,7 +465,7 @@ function openRecord(type,editId){
 }
 function equipmentWorkplace(id){const x=db.equipment.find(e=>String(e.id)===String(id));return x?String(x.workplace||''):''}
 function equipmentModel(id){const x=db.equipment.find(e=>String(e.id)===String(id));return x?String(x.model||''):''}
-function updateRecordWorkplace(input){const form=input.form;const field=form?.elements.namedItem('workplace');if(field)field.value=equipmentWorkplace(input.value)}
+function updateRecordWorkplace(input){const form=input.form;const workplace=form?.elements.namedItem('workplace');if(workplace)workplace.value=equipmentWorkplace(input.value);const model=form?.elements.namedItem('model');if(model)model.value=equipmentModel(input.value)}
 function eqOptions(sel){return `<input name="equipment" list="recordEquipmentOptions" value="${esc(sel||'')}" placeholder="設備番号・名称・型式で検索" autocomplete="off" onchange="updateRecordWorkplace(this)"><datalist id="recordEquipmentOptions">${db.equipment.map(x=>`<option value="${esc(x.id)}" label="${esc(x.name)} / ${esc(x.model||'')}${x.archived?'（削除待ち）':''}"></option>`).join('')}</datalist>`}
 
 function openPartEdit(partId){
@@ -509,7 +512,7 @@ function updatePart(e){
  save();
  closeModal();
 }
-function saveRecord(e,type){e.preventDefault();let o=Object.fromEntries(new FormData(e.target).entries());if(type==='inspection'||type==='repair')o.workplace=equipmentWorkplace(o.equipment);if(type==='repair'){o.detail=o.detail??o.issue??'';delete o.issue;}let key=type==='inspection'?'inspections':type==='repair'?'repairs':'parts';if(type==='part'&&db.parts.some(x=>x.id===o.id)){alert('同じ部品番号が既に登録されています');return}
+function saveRecord(e,type){e.preventDefault();let o=Object.fromEntries(new FormData(e.target).entries());if(type==='inspection'||type==='repair'){o.workplace=equipmentWorkplace(o.equipment);o.model=equipmentModel(o.equipment);}if(type==='repair'){o.detail=o.detail??o.issue??'';delete o.issue;}let key=type==='inspection'?'inspections':type==='repair'?'repairs':'parts';if(type==='part'&&db.parts.some(x=>x.id===o.id)){alert('同じ部品番号が既に登録されています');return}
 if(o._id){let i=db[key].findIndex(r=>r._id===o._id);if(i>=0){let done=db[key][i].done;o.done=done;db[key][i]=o;save();closeModal();return}delete o._id}
 o._id=o._id||('rec'+Math.random().toString(36).slice(2,10));db[key].push(o);save();closeModal()}
 function consumePartStock(){
