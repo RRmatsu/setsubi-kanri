@@ -40,7 +40,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .inspection-edit-table textarea{min-height:25mm;resize:vertical;}
 .inspection-edit-table .inspection-edit-tall td{height:25mm;}
 
-.repair-detail-delete-footer{justify-content:flex-end;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);}
+
 .repair-edit-sheet{width:100%;}
 .repair-edit-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;}
 .repair-edit-table th,.repair-edit-table td{border:1px solid #555;padding:4mm 3mm;vertical-align:top;overflow-wrap:anywhere;}
@@ -404,8 +404,8 @@ function showRepairDetail(id){
  '<div class="repair-detail"><table class="repair-detail-table"><tbody>'+rows+'</tbody></table>'+
  '<div class="actions"><button class="btn-edit" onclick="openRecord(\'repair\',\''+esc(x._id)+'\')">編集</button>'+
  '<button class="small secondary" onclick="printRepair(\''+esc(x._id)+'\')">印刷</button>'+
- '<button type="button" class="secondary" onclick="closeModal()">閉じる</button></div>'+
- '<div class="actions repair-detail-delete-footer"><button type="button" class="danger" onclick="deleteRepair(\''+esc(x._id)+'\')">削除</button></div></div>';
+ '<button type="button" class="secondary" onclick="closeModal()">閉じる</button>'+
+ '<button type="button" class="danger delete-action" onclick="deleteRepair(\''+esc(x._id)+'\')">削除</button></div></div>';
  openModal();
 }
 function printRepair(id){
