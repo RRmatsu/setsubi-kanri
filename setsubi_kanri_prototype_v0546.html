@@ -728,13 +728,13 @@ function openReplenishModal(){
  if(!activeParts.length){alert('補充できる部品がありません。');return}
  replenishState=Object.create(null);
  replenishFilters={id:'',nameModel:''};
- activeParts.forEach(p=>{replenishState[String(p.id)]={selected:false,quantities:Object.create(null)}});
+ activeParts.forEach(p=>{replenishState[String(p.id)]={selected:false,quantities:Object.create(null),purchasePrice:''}});
  document.getElementById('modalBody').innerHTML=`
  <form class="replenish-dialog" onsubmit="event.preventDefault();applyPartRestock()">
   <h2>部品補充</h2>
   <p class="replenish-description">補充する部品にチェックを入れ、各場所に追加する数量を入力してください。入力した数量を現在庫に加算します。入力しない場所は加算しません。</p>
   <input id="replenishSearch" class="replenish-search" type="search" placeholder="部品番号・名称・型式で検索" oninput="renderReplenishRows()">
-  <div class="replenish-table-wrap"><table class="replenish-table"><thead><tr><th class="replenish-select">選択</th><th class="replenish-part-id"><span class="thfilter">管理番号 <button id="filterBtn_replenish_id" type="button" onclick="toggleFilterMenu(event,'replenish','id')">▼</button><div id="filterMenu_replenish_id" class="filtermenu hidden"></div></span></th><th class="replenish-part-name"><span class="thfilter">名称・型式 <button id="filterBtn_replenish_nameModel" type="button" onclick="toggleFilterMenu(event,'replenish','nameModel')">▼</button><div id="filterMenu_replenish_nameModel" class="filtermenu hidden"></div></span></th><th>本社</th><th>大型</th><th>可児</th><th>鳥取</th></tr></thead><tbody id="replenishRows"></tbody></table></div>
+  <div class="replenish-table-wrap"><table class="replenish-table"><thead><tr><th class="replenish-select">選択</th><th class="replenish-part-id"><span class="thfilter">管理番号 <button id="filterBtn_replenish_id" type="button" onclick="toggleFilterMenu(event,'replenish','id')">▼</button><div id="filterMenu_replenish_id" class="filtermenu hidden"></div></span></th><th class="replenish-part-name"><span class="thfilter">名称・型式 <button id="filterBtn_replenish_nameModel" type="button" onclick="toggleFilterMenu(event,'replenish','nameModel')">▼</button><div id="filterMenu_replenish_nameModel" class="filtermenu hidden"></div></span></th><th class="replenish-price">最終購入金額</th><th>本社</th><th>大型</th><th>可児</th><th>鳥取</th></tr></thead><tbody id="replenishRows"></tbody></table></div>
   <div class="replenish-actions"><button type="button" class="secondary" onclick="closeModal()">キャンセル</button><button type="button" class="btn-add" onclick="applyPartRestock()">実装</button></div>
  </form>`;
  renderReplenishRows();
@@ -784,7 +784,7 @@ function renderReplenishRows(){
   (!replenishFilters.id||String(p.id??'')===replenishFilters.id)&&
   (!replenishFilters.nameModel||replenishNameModelValue(p)===replenishFilters.nameModel)
  );
- if(!parts.length){tbody.innerHTML='<tr><td colspan="7" class="empty">該当する部品がありません。</td></tr>';return}
+ if(!parts.length){tbody.innerHTML='<tr><td colspan="8" class="empty">該当する部品がありません。</td></tr>';return}
  tbody.innerHTML=parts.map(p=>{
   const id=String(p.id??'');
   const state=replenishState[id]||(replenishState[id]={selected:false,quantities:Object.create(null)});
@@ -793,7 +793,7 @@ function renderReplenishRows(){
    const currentText=Number.isFinite(current)?current:'確認不可';
    return '<td class="replenish-stock-cell"><small>現在庫：'+esc(currentText)+' 個</small><input type="number" min="0" step="1" inputmode="numeric" aria-label="'+label+'への補充数量" placeholder="追加数" data-restock-part="'+esc(id)+'" data-restock-kind="quantity" data-restock-location="'+key+'" value="'+esc(state.quantities[key]??'')+'" oninput="updateReplenishField(this)"></td>';
   }).join('');
-  return '<tr><td class="replenish-select"><input type="checkbox" aria-label="部品 '+esc(id)+' を補充対象にする" data-restock-part="'+esc(id)+'" data-restock-kind="selected" '+(state.selected?'checked':'')+' onchange="updateReplenishField(this)"></td><td class="replenish-part-id">'+esc(id)+'</td><td class="replenish-part-name">'+esc(p.name||'')+'<div class="muted">'+esc(p.model||'')+'</div></td>'+cells+'</tr>';
+  return '<tr><td class="replenish-select"><input type="checkbox" aria-label="部品 '+esc(id)+' を補充対象にする" data-restock-part="'+esc(id)+'" data-restock-kind="selected" '+(state.selected?'checked':'')+' onchange="updateReplenishField(this)"></td><td class="replenish-part-id">'+esc(id)+'</td><td class="replenish-part-name">'+esc(p.name||'')+'<div class="muted">'+esc(p.model||'')+'</div></td><td class="replenish-price"><input type="number" min="0" step="1" inputmode="numeric" aria-label="'+esc(p.name||id)+'の最終購入金額" placeholder="金額" data-restock-part="'+esc(id)+'" data-restock-kind="purchasePrice" value="'+esc(state.purchasePrice??(p.lastPurchasePrice??p.price??''))+'" oninput="updateReplenishField(this)"></td>'+cells+'</tr>';
  }).join('');
 }
 function updateReplenishField(input){
