@@ -133,6 +133,8 @@ th.location-group{background:#e8eef5;text-align:center;border-left:2px solid #cb
 .replenish-table .replenish-select{text-align:center;width:48px}
 .replenish-table .replenish-part-id{width:110px;overflow-wrap:anywhere}
 .replenish-table .replenish-part-name{min-width:180px}
+.replenish-table .replenish-price{min-width:125px;width:125px}
+.replenish-table .replenish-price input{width:100%;min-width:100px;min-height:34px;padding:6px 7px;text-align:right}
 .replenish-stock-cell{min-width:135px}
 .replenish-stock-cell small{display:block;margin-bottom:4px;color:var(--muted);font-size:11px;white-space:nowrap}
 .replenish-stock-cell input{width:100%;min-width:85px;min-height:34px;padding:6px 7px}
@@ -819,8 +821,11 @@ function applyPartRestock(){
    amounts[key]=amount;
    total+=amount;
   }
-  if(total===0){alert('部品「'+part.name+'」は補充数量が入力されていません。1か所以上に追加数量を入力してください。');return}
-  changes.push({part,amounts});
+  const priceRaw=String(state.purchasePrice??'').trim();
+  const purchasePrice=priceRaw===''?null:Number(priceRaw);
+  if(purchasePrice!==null&&(!Number.isSafeInteger(purchasePrice)||purchasePrice<0)){alert('部品「'+part.name+'」の最終購入金額は0以上の整数で入力してください。');return}
+  if(total===0&&purchasePrice===null){alert('部品「'+part.name+'」は補充数量または最終購入金額を入力してください。');return}
+  changes.push({part,amounts,purchasePrice});
  }
  const names={honshaStock:'本社',ogataStock:'大型',kaniStock:'可児',tottoriStock:'鳥取'};
  const lines=changes.slice(0,12).map(({part,amounts})=>{
@@ -829,12 +834,13 @@ function applyPartRestock(){
  });
  if(changes.length>12)lines.push('ほか '+(changes.length-12)+' 部品');
  if(!confirm(changes.length+'種類の部品について、次の数量を在庫に加算します。\n'+lines.join('\n')+'\nよろしいですか？'))return;
- changes.forEach(({part,amounts})=>{
+ changes.forEach(({part,amounts,purchasePrice})=>{
   replenishStockFields.forEach(([key])=>{
    const amount=amounts[key];
    if(amount>0)part[key]=Number(part[key]??(key==='honshaStock'?(part.stock??0):0))+amount;
   });
   part.stock=Number(part.honshaStock??part.stock??0);
+  if(purchasePrice!==null)part.lastPurchasePrice=purchasePrice;
  });
  save();
  closeModal();
