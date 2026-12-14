@@ -610,15 +610,17 @@ function openPartEdit(partId){
  <label class="field">メーカー<input name="maker" value="${esc(x.maker||'')}"></label>
  <label class="field">管理番号<input name="id" required value="${esc(x.id||'')}"></label>
  <label class="field">最終購入金額<input name="lastPurchasePrice" type="number" min="0" step="1" value="${esc(x.lastPurchasePrice??'')}" placeholder="円"></label>
- <label class="field">棚番本社<input name="shelf1" value="${esc(x.shelf1??x.shelf??'')}"></label>
- <label class="field">棚番大型<input name="shelf2" value="${esc(x.shelf2??'')}"></label>
- <label class="field">棚番可児<input name="shelf3" value="${esc(x.shelf3??'')}"></label>
- <label class="field">棚番鳥取<input name="shelf4" value="${esc(x.shelf4??'')}"></label>
  </div><div class="stock-location-grid">
  <section class="stock-location-group"><h3>本社</h3><div class="stock-location-fields"><label class="field">Max<input name="honshaMax" type="number" min="0" step="1" value="${esc(x.honshaMax??0)}"></label><label class="field">在庫数<input name="honshaStock" type="number" min="0" step="1" value="${esc(x.honshaStock??x.stock??0)}"></label></div></section>
  <section class="stock-location-group"><h3>大型</h3><div class="stock-location-fields"><label class="field">Max<input name="ogataMax" type="number" min="0" step="1" value="${esc(x.ogataMax??0)}"></label><label class="field">在庫数<input name="ogataStock" type="number" min="0" step="1" value="${esc(x.ogataStock??0)}"></label></div></section>
  <section class="stock-location-group"><h3>可児</h3><div class="stock-location-fields"><label class="field">Max<input name="kaniMax" type="number" min="0" step="1" value="${esc(x.kaniMax??0)}"></label><label class="field">在庫数<input name="kaniStock" type="number" min="0" step="1" value="${esc(x.kaniStock??0)}"></label></div></section>
  <section class="stock-location-group"><h3>鳥取</h3><div class="stock-location-fields"><label class="field">Max<input name="tottoriMax" type="number" min="0" step="1" value="${esc(x.tottoriMax??0)}"></label><label class="field">在庫数<input name="tottoriStock" type="number" min="0" step="1" value="${esc(x.tottoriStock??0)}"></label></div></section></div>
+ <div class="gridform">
+ <label class="field">棚番本社<input name="shelf1" value="${esc(x.shelf1??x.shelf??'')}"></label>
+ <label class="field">棚番大型<input name="shelf2" value="${esc(x.shelf2??'')}"></label>
+ <label class="field">棚番可児<input name="shelf3" value="${esc(x.shelf3??'')}"></label>
+ <label class="field">棚番鳥取<input name="shelf4" value="${esc(x.shelf4??'')}"></label>
+ </div>
  </div>
  <label class="field full">詳細<textarea name="detail" rows="4" placeholder="部品の補足情報・注意事項・メモを入力">${esc(x.detail||'')}</textarea></label>
  <div class="actions"><button>保存する</button><button type="button" class="secondary" onclick="closeModal()">キャンセル</button>${x.archived?'<button type="button" class="danger delete-action" onclick="deletePartFromEdit(this.form)">削除</button><button type="button" class="btn-add" onclick="restorePartFromEdit(this.form)">復帰</button>':'<button type="button" class="secondary delete-action" onclick="archivePartFromEdit(this.form)">取り扱い停止</button>'}</div>
