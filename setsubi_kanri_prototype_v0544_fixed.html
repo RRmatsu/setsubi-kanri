@@ -911,7 +911,7 @@ function xlsxMakeStoredZip(entries) {
 }
 
 function xlsxCellXml(value,cellRef,isHeader) {
-  const style=isHeader?' s="1"':"";
+  const style="";
   if(value===null||value===undefined||value==="")return `<c r="${cellRef}"${style}/>`;
   if(typeof value==="number"&&Number.isFinite(value))return `<c r="${cellRef}"${style}><v>${value}</v></c>`;
   return `<c r="${cellRef}"${style} t="inlineStr"><is><t xml:space="preserve">${xlsxXmlEscape(value)}</t></is></c>`;
