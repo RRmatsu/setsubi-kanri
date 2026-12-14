@@ -1062,7 +1062,7 @@ function exportData() {
       ["lastPurchasePrice","最終購入金額",record=>numeric(record.lastPurchasePrice??"")],
       ["shelf1","棚番1"],["shelf2","棚番2"],["shelf3","棚番3"],["shelf4","棚番4"],["detail","詳細"],
       ["archived","取扱状態",record=>record.archived?"取り扱い停止":"取り扱い中"]
-    ],["stock"]);
+    ],["stock","shelf"]);
     headers=result.headers;rows=result.rows;
   }
   if(!headers.length){alert("帳簿の見出しを取得できませんでした。");return;}
