@@ -728,7 +728,7 @@ function openReplenishModal(){
  if(!activeParts.length){alert('補充できる部品がありません。');return}
  replenishState=Object.create(null);
  replenishFilters={id:'',nameModel:''};
- activeParts.forEach(p=>{replenishState[String(p.id)]={selected:false,quantities:Object.create(null),purchasePrice:''}});
+ activeParts.forEach(p=>{replenishState[String(p.id)]={selected:false,quantities:Object.create(null),purchasePrice:String(p.lastPurchasePrice??p.price??'')}});
  document.getElementById('modalBody').innerHTML=`
  <form class="replenish-dialog" onsubmit="event.preventDefault();applyPartRestock()">
   <h2>部品補充</h2>
@@ -802,6 +802,7 @@ function updateReplenishField(input){
  if(!state)return;
  if(input.dataset.restockKind==='selected')state.selected=!!input.checked;
  else if(input.dataset.restockKind==='quantity')state.quantities[input.dataset.restockLocation]=input.value;
+ else if(input.dataset.restockKind==='purchasePrice')state.purchasePrice=input.value;
 }
 function applyPartRestock(){
  const selected=db.parts.filter(p=>!p.archived&&replenishState[String(p.id)]?.selected);
