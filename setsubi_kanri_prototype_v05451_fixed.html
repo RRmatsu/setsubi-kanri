@@ -1059,10 +1059,10 @@ function exportData() {
       ["ogataMax","大型 Max",record=>numeric(record.ogataMax??0)],["ogataStock","大型 在庫数",record=>numeric(record.ogataStock??0)],
       ["kaniMax","可児 Max",record=>numeric(record.kaniMax??0)],["kaniStock","可児 在庫数",record=>numeric(record.kaniStock??0)],
       ["tottoriMax","鳥取 Max",record=>numeric(record.tottoriMax??0)],["tottoriStock","鳥取 在庫数",record=>numeric(record.tottoriStock??0)],
-      ["lastPurchasePrice","最終購入金額",record=>numeric(record.lastPurchasePrice??"")],
+      ["lastPurchasePrice","最終購入金額",record=>numeric(record.lastPurchasePrice??record.price??"")],
       ["shelf1","棚番1"],["shelf2","棚番2"],["shelf3","棚番3"],["shelf4","棚番4"],["detail","詳細"],
       ["archived","取扱状態",record=>record.archived?"取り扱い停止":"取り扱い中"]
-    ],["stock","shelf"]);
+    ],["stock","shelf","price"]);
     headers=result.headers;rows=result.rows;
   }
   if(!headers.length){alert("帳簿の見出しを取得できませんでした。");return;}
