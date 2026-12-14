@@ -40,7 +40,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .inspection-edit-table input,.inspection-edit-table select,.inspection-edit-table textarea{display:block;width:100%;max-width:none;min-width:0;border:1px solid #aeb8c4;border-radius:4px;padding:8px 9px;background:#fff;font:inherit;}
  .inspection-edit-table textarea{min-height:25mm;resize:vertical;}
 .inspection-date-control{display:flex;align-items:center;gap:8px;min-width:0;}
-.inspection-date-control input[type=date]{flex:1 1 auto;min-width:0;min-height:42px;cursor:pointer;pointer-events:auto;appearance:auto;color-scheme:light;}
+.inspection-date-control input[name="inspectionDate"]{flex:1 1 auto;min-width:0;min-height:42px;cursor:text;}.inspection-date-picker{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;left:-10000px!important;}
 .inspection-date-control button{flex:0 0 auto;min-height:42px;padding:8px 12px;white-space:nowrap;}
 .inspection-edit-table .inspection-edit-tall td{height:25mm;}
 tr.inspection-due-soon td{background:#e8f5e9!important;}
@@ -148,7 +148,7 @@ th.location-group{background:#e8eef5;text-align:center;border-left:2px solid #cb
 </style>
 </head>
 <body>
-<header><div><h1>設備保全管理システム（仮）</h1><small>試作版 0.5.4.3.4 ／ このPCのブラウザー内にデータを保存</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" onclick="exportData()">Excel出力</button></div></header>
+<header><div><h1>設備保全管理システム（仮）</h1><small>試作版 0.5.4.3.5 ／ このPCのブラウザー内にデータを保存</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" onclick="exportData()">Excel出力</button></div></header>
 <div class="wrap">
 <div id="storageNotice" class="notice hidden"><b>一時保存モード：</b>このプレビュー環境ではブラウザー保存領域が使えないため、データは画面を開いている間だけ保持されます。画面を閉じると入力内容が失われるため、必要な内容は別途控えてください。ダウンロードしたHTMLをEdgeで直接開くと通常保存できる場合があります。</div>
 <div class="cards">
@@ -177,7 +177,7 @@ th.location-group{background:#e8eef5;text-align:center;border-left:2px solid #cb
 <section id="repairsHistory" class="panel page hidden"><h2>修理・故障履歴</h2><div class="toolbar"><input id="reSearchH" placeholder="設備番号・職場・型式・アラーム番号・詳細で検索" oninput="render()"><button class="secondary" onclick="clearTableFilters('repairsHistory')">絞込解除</button></div><div class="tablewrap"><table><thead><tr><th><span class="thfilter">発生日 <button id="filterBtn_repairsHistory_date" onclick="toggleFilterMenu(event,'repairsHistory','date')">▼</button><div id="filterMenu_repairsHistory_date" class="filtermenu hidden"></div></span></th><th><span class="thfilter">設備番号 <button id="filterBtn_repairsHistory_equipment" onclick="toggleFilterMenu(event,'repairsHistory','equipment')">▼</button><div id="filterMenu_repairsHistory_equipment" class="filtermenu hidden"></div></span></th><th><span class="thfilter">職場 <button id="filterBtn_repairsHistory_workplace" onclick="toggleFilterMenu(event,'repairsHistory','workplace')">▼</button><div id="filterMenu_repairsHistory_workplace" class="filtermenu hidden"></div></span></th><th><span class="thfilter">型式 <button id="filterBtn_repairsHistory_model" onclick="toggleFilterMenu(event,'repairsHistory','model')">▼</button><div id="filterMenu_repairsHistory_model" class="filtermenu hidden"></div></span></th><th><span class="thfilter">アラーム番号 <button id="filterBtn_repairsHistory_alarmNo" onclick="toggleFilterMenu(event,'repairsHistory','alarmNo')">▼</button><div id="filterMenu_repairsHistory_alarmNo" class="filtermenu hidden"></div></span></th><th><span class="thfilter">詳細 <button id="filterBtn_repairsHistory_detail" onclick="toggleFilterMenu(event,'repairsHistory','detail')">▼</button><div id="filterMenu_repairsHistory_detail" class="filtermenu hidden"></div></span></th><th><span class="thfilter">担当者 <button id="filterBtn_repairsHistory_person" onclick="toggleFilterMenu(event,'repairsHistory','person')">▼</button><div id="filterMenu_repairsHistory_person" class="filtermenu hidden"></div></span></th><th>操作</th></tr></thead><tbody id="reHRows"></tbody></table></div><p class="muted">「未完了」を押すと修理・故障へ戻ります。</p></section>
 <section id="parts" class="panel page hidden"><h2>部品管理</h2><div class="toolbar"><input id="paSearch" placeholder="型式・名称・メーカー・管理番号で検索" oninput="render()"><button class="secondary" onclick="clearTableFilters('parts')">絞込解除</button><button class="btn-add" onclick="openRecord('part')">＋ 部品を登録</button><span class="stock-use-tools"><span class="stock-use-part-picker"><input id="stockUsePart" placeholder="使用部品（番号・名称・型式）" autocomplete="off" oninput="filterStockUsePartMenu(this.value,event)"><button class="secondary small" type="button" aria-label="使用部品を絞り込む" title="使用部品を選択" aria-expanded="false" onclick="toggleStockUsePartMenu(event)">▼</button><div id="stockUsePartMenu" class="filtermenu stock-use-part-menu hidden"></div></span><input id="stockUseQty" type="number" min="1" step="1" placeholder="使用個数" aria-label="使用個数"><select id="stockUseLocation" aria-label="使用場所"><option value="honshaStock">本社</option><option value="ogataStock">大型</option><option value="kaniStock">可児</option><option value="tottoriStock">鳥取</option></select><span class="stock-use-actions"><button class="secondary small" type="button" onclick="openReplenishModal()">補充</button><button class="btn-add" type="button" onclick="consumePartStock()">使用</button></span></span></div><div class="tablewrap"><table id="partsTable"><colgroup><col style="width:15%"><col style="width:15%"><col style="width:8%"><col style="width:8%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:7%"><col style="width:7%"></colgroup><thead><tr><th rowspan="2"><span class="thfilter">型式 <button id="filterBtn_parts_model" onclick="toggleFilterMenu(event,'parts','model')">▼</button><div id="filterMenu_parts_model" class="filtermenu hidden"></div></span></th><th rowspan="2"><span class="thfilter">名称 <button id="filterBtn_parts_name" onclick="toggleFilterMenu(event,'parts','name')">▼</button><div id="filterMenu_parts_name" class="filtermenu hidden"></div></span></th><th rowspan="2"><span class="thfilter">メーカー <button id="filterBtn_parts_maker" onclick="toggleFilterMenu(event,'parts','maker')">▼</button><div id="filterMenu_parts_maker" class="filtermenu hidden"></div></span></th><th rowspan="2"><span class="thfilter"><span>管理<br>番号</span> <button id="filterBtn_parts_id" onclick="toggleFilterMenu(event,'parts','id')">▼</button><div id="filterMenu_parts_id" class="filtermenu hidden"></div></span></th><th colspan="2" class="location-group">本社</th><th colspan="2" class="location-group">大型</th><th colspan="2" class="location-group">可児</th><th colspan="2" class="location-group">鳥取</th><th rowspan="2">最終購入金額</th><th rowspan="2">操作</th></tr><tr><th>Max</th><th>在庫数</th><th>Max</th><th>在庫数</th><th>Max</th><th>在庫数</th><th>Max</th><th>在庫数</th></tr></thead><tbody id="paRows"></tbody></table></div></section>
 </div>
-<footer>設備保全管理システム 試作版 0.5.4.3.4 </footer>
+<footer>設備保全管理システム 試作版 0.5.4.3.5 </footer>
 <div id="modal" class="modal hidden" onclick="handleModalBackdropClick(event)"><div class="dialog"><div id="modalBody"></div></div></div>
 <div id="leaveConfirm" class="leave-confirm-overlay hidden" onclick="handleLeaveConfirmBackdropClick(event)">
  <div class="leave-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="leaveConfirmTitle" aria-describedby="leaveConfirmMessage">
@@ -453,11 +453,30 @@ function printRepair(id){
  popup.document.write('<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>@page{size:A4 portrait;margin:15mm}*{box-sizing:border-box}body{font-family:"Yu Gothic UI",Meiryo,sans-serif;color:#111;margin:0;font-size:11pt}h1{font-size:18pt;text-align:center;margin:0 0 8mm;padding-bottom:4mm;border-bottom:2px solid #333}.meta{font-size:9pt;text-align:right;margin-bottom:4mm;color:#555}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #555;padding:4mm 3mm;vertical-align:top;overflow-wrap:anywhere}th{width:34mm;background:#f0f0f0;text-align:left;font-weight:700}td{white-space:normal}tr:nth-child(3) td,tr:nth-child(4) td,tr:nth-child(5) td,tr:nth-child(7) td{height:25mm}.foot{margin-top:8mm;text-align:right;font-size:9pt;color:#555}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body><h1>修理・故障記録</h1><div class="meta">出力日：'+esc(today())+'</div><table>'+rows+'</table><div class="foot">設備保全管理システム</div><script>window.onload=()=>{window.focus();window.print()}<\/script></body></html>');
  popup.document.close();
 }
+function normalizeInspectionDateValue(value){
+ const raw=String(value??'').trim();
+ if(!raw)return '';
+ const m=raw.match(/^(\\d{4})[\\/.-](\\d{1,2})[\\/.-](\\d{1,2})$/)||raw.match(/^(\\d{4})(\\d{2})(\\d{2})$/);
+ if(!m)return null;
+ const year=Number(m[1]),month=Number(m[2]),day=Number(m[3]);
+ const date=new Date(Date.UTC(year,month-1,day));
+ if(date.getUTCFullYear()!==year||date.getUTCMonth()!==month-1||date.getUTCDate()!==day)return null;
+ return String(year).padStart(4,'0')+'-'+String(month).padStart(2,'0')+'-'+String(day).padStart(2,'0');
+}
 function openInspectionDatePicker(button){
- const input=button?.parentElement?.querySelector('input[name="inspectionDate"]');
- if(!input)return;
- input.focus();
- if(typeof input.showPicker==='function'){try{input.showPicker()}catch(error){}}
+ const wrap=button?.parentElement;
+ const textInput=wrap?.querySelector('input[name="inspectionDate"]');
+ const picker=wrap?.querySelector('input[type="date"]');
+ if(!picker||!textInput)return;
+ const normalized=normalizeInspectionDateValue(textInput.value);
+ if(normalized)picker.value=normalized;
+ picker.focus();
+ if(typeof picker.showPicker==='function'){try{picker.showPicker()}catch(error){picker.click()}}
+ else picker.click();
+}
+function syncInspectionDateFromPicker(picker){
+ const textInput=picker?.parentElement?.querySelector('input[name="inspectionDate"]');
+ if(textInput)textInput.value=picker.value?picker.value.replace(/-/g,'/'):'';
 }
 function inspectionEditTableFields(editing){
  const x=editing||{};
@@ -469,7 +488,7 @@ function inspectionEditTableFields(editing){
  '<tr><th>設備番号</th><td>'+eqOptions(x.equipment||'')+'</td></tr>'+
  '<tr><th>職場</th><td>'+workplaceOptions(x.equipment||'')+'</td></tr>'+
  '<tr><th>型式</th><td>'+modelOptions(x.equipment||'')+'</td></tr>'+
- '<tr><th>点検実施日</th><td><div class="inspection-date-control"><input id="inspectionDateInput" name="inspectionDate" type="date" value="'+v('inspectionDate')+'"><button type="button" class="secondary" onclick="openInspectionDatePicker(this)" aria-label="点検実施日のカレンダーを開く">日付選択</button></div></td></tr>'+
+ '<tr><th>点検実施日</th><td><div class="inspection-date-control"><input id="inspectionDateInput" name="inspectionDate" type="text" inputmode="numeric" autocomplete="off" placeholder="yyyy/mm/dd" aria-label="点検実施日（yyyy/mm/dd）" value="'+v('inspectionDate').replace(/-/g,'/')+'"><input class="inspection-date-picker" type="date" tabindex="-1" aria-hidden="true" onchange="syncInspectionDateFromPicker(this)"><button type="button" class="secondary" onclick="openInspectionDatePicker(this)" aria-label="点検実施日のカレンダーを開く">日付選択</button></div></td></tr>'+
  '<tr><th>点検内容</th><td><textarea name="content" required>'+v('content')+'</textarea></td></tr>'+
  '<tr><th>結果</th><td><select name="result">'+['未実施','良好','要経過観察','要修理'].map(o=>'<option'+((x.result||'未実施')===o?' selected':'')+'>'+o+'</option>').join('')+'</select></td></tr>'+
  '<tr><th>担当者</th><td><input name="person" value="'+v('person')+'"></td></tr>'+
@@ -597,7 +616,7 @@ function updatePart(e){
  save();
  closeModal();
 }
-function saveRecord(e,type){e.preventDefault();let o=Object.fromEntries(new FormData(e.target).entries());if(type==='inspection'){o.plannedMonth=String(o.plannedMonth||'').slice(0,7);o.inspectionDate=o.inspectionDate||'';o.frequency=String(o.frequency||'');if(!/^\d+$/.test(o.frequency)||Number(o.frequency)<1){alert('頻度（月）は1以上の整数で入力してください。');return}delete o.date;}if(type==='inspection'||type==='repair'){const linkedEquipment=db.equipment.find(e=>String(e.id)===String(o.equipment));if(linkedEquipment){o.workplace=String(linkedEquipment.workplace||'');o.model=String(linkedEquipment.model||'');}}if(type==='repair'){o.detail=o.detail??o.issue??'';delete o.issue;}let key=type==='inspection'?'inspections':type==='repair'?'repairs':'parts';if(type==='part'&&db.parts.some(x=>x.id===o.id)){alert('同じ部品番号が既に登録されています');return}
+function saveRecord(e,type){e.preventDefault();let o=Object.fromEntries(new FormData(e.target).entries());if(type==='inspection'){o.plannedMonth=String(o.plannedMonth||'').slice(0,7);const rawInspectionDate=String(o.inspectionDate||'').trim();const normalizedInspectionDate=normalizeInspectionDateValue(rawInspectionDate);if(rawInspectionDate&&normalizedInspectionDate===null){alert('点検実施日は yyyy/mm/dd の形式で、実在する日付を入力してください。');return}o.inspectionDate=normalizedInspectionDate||'';o.frequency=String(o.frequency||'');if(!/^\d+$/.test(o.frequency)||Number(o.frequency)<1){alert('頻度（月）は1以上の整数で入力してください。');return}delete o.date;}if(type==='inspection'||type==='repair'){const linkedEquipment=db.equipment.find(e=>String(e.id)===String(o.equipment));if(linkedEquipment){o.workplace=String(linkedEquipment.workplace||'');o.model=String(linkedEquipment.model||'');}}if(type==='repair'){o.detail=o.detail??o.issue??'';delete o.issue;}let key=type==='inspection'?'inspections':type==='repair'?'repairs':'parts';if(type==='part'&&db.parts.some(x=>x.id===o.id)){alert('同じ部品番号が既に登録されています');return}
 if(o._id){let i=db[key].findIndex(r=>r._id===o._id);if(i>=0){let done=db[key][i].done;o.done=done;db[key][i]=o;save();closeModal();return}delete o._id}
 o._id=o._id||('rec'+Math.random().toString(36).slice(2,10));db[key].push(o);save();closeModal()}
 function positionStockUsePartMenu(){
