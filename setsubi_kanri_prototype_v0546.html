@@ -151,6 +151,16 @@ th.location-group{background:#e8eef5;text-align:center;border-left:2px solid #cb
 .stock-use-part-menu .stock-use-part-empty{padding:8px;color:var(--muted);font-size:12px}
 @media(max-width:760px){#parts .stock-use-part-picker{width:100%;min-width:0}#parts .stock-use-part-picker>input{width:100%;min-width:0}}
 
+
+/* 点検・修理登録：設備関連項目の候補を空欄から選択できるカスタムピッカー */
+.record-field-picker{position:relative;display:flex;align-items:stretch;gap:4px;width:100%;min-width:0}
+.record-field-picker>input{flex:1 1 auto;width:100%;min-width:0}
+.record-field-picker>button{flex:0 0 38px;min-width:38px;padding:6px;line-height:1;background:#e8eef5;color:#17324d;border:1px solid #cbd5e1}
+.record-field-menu{position:absolute;left:0;right:0;top:calc(100% + 3px);z-index:10020;max-height:240px;overflow:auto;background:#fff;border:1px solid #9aaabd;border-radius:7px;box-shadow:0 6px 18px #0003;padding:4px}
+.record-field-menu.hidden{display:none!important}
+.record-field-menu button{display:block;width:100%;padding:8px 10px;text-align:left;background:#fff;color:#203040;border-radius:4px;font-size:13px;font-weight:400;white-space:normal;line-height:1.4}
+.record-field-menu button:hover,.record-field-menu button:focus{background:#edf4fb;outline:1px solid #9bbce0}
+.record-field-menu .record-field-empty{padding:9px;color:#64748b;font-size:12px}
 </style>
 </head>
 <body>
@@ -589,17 +599,53 @@ function updateRecordByWorkplace(input){
  if(model)model.value='';
  if(matches.length>1)alert('同じ職場に複数の設備があります。設備番号または型式を入力・選択してください。');
 }
+function recordFieldPicker(name,value,placeholder,kind,items){
+ const id='recordPicker_'+name;
+ const options=items.map(item=>({value:String(item.value??''),label:String(item.label??item.value??'')})).filter(item=>item.value.trim());
+ return `<div class="record-field-picker"><input id="${id}" name="${name}" value="${esc(value||'')}" placeholder="${placeholder}" autocomplete="off" onfocus="showRecordFieldOptions(this)" oninput="showRecordFieldOptions(this)" onchange="${kind==='equipment'?'updateRecordWorkplace(this)':kind==='workplace'?'updateRecordByWorkplace(this)':kind==='model'?'updateRecordByModel(this)':''}"><button type="button" class="secondary" aria-label="${placeholder}の候補を表示" aria-expanded="false" onclick="toggleRecordFieldOptions(this)">▼</button><div class="record-field-menu hidden" data-picker-for="${id}">${options.map(item=>`<button type="button" data-value="${attr(item.value)}" onclick="chooseRecordFieldOption('${id}',this.dataset.value)">${esc(item.label)}</button>`).join('')||'<div class="record-field-empty">候補がありません</div>'}</div></div>`;
+}
+function showRecordFieldOptions(input){
+ const menu=input?.parentElement?.querySelector('.record-field-menu');if(!menu)return;
+ const q=normalizeSearchText(input.value||'');
+ const options=Array.from(menu.querySelectorAll('button[data-value]'));
+ let shown=0;
+ options.forEach(button=>{const match=!q||normalizeSearchText(button.dataset.value).includes(q)||normalizeSearchText(button.textContent).includes(q);button.classList.toggle('hidden',!match);if(match)shown++;});
+ let empty=menu.querySelector('.record-field-empty');
+ if(!empty){empty=document.createElement('div');empty.className='record-field-empty';empty.textContent='該当する候補がありません';menu.appendChild(empty);}
+ empty.classList.toggle('hidden',shown>0);
+ menu.classList.remove('hidden');
+ input.parentElement.querySelector('button[aria-expanded]')?.setAttribute('aria-expanded','true');
+}
+function toggleRecordFieldOptions(button){
+ const picker=button.closest('.record-field-picker'),input=picker?.querySelector('input'),menu=picker?.querySelector('.record-field-menu');if(!input||!menu)return;
+ if(menu.classList.contains('hidden')){showRecordFieldOptions(input);input.focus();}
+ else{menu.classList.add('hidden');button.setAttribute('aria-expanded','false');}
+}
+function chooseRecordFieldOption(inputId,value){
+ const input=document.getElementById(inputId);if(!input)return;
+ input.value=value;input.dispatchEvent(new Event('change',{bubbles:true}));
+ input.parentElement.querySelector('.record-field-menu')?.classList.add('hidden');
+ input.parentElement.querySelector('button[aria-expanded]')?.setAttribute('aria-expanded','false');
+}
+document.addEventListener('click',event=>{
+ if(event.target.closest('.record-field-picker'))return;
+ document.querySelectorAll('.record-field-picker .record-field-menu').forEach(menu=>menu.classList.add('hidden'));
+ document.querySelectorAll('.record-field-picker button[aria-expanded]').forEach(button=>button.setAttribute('aria-expanded','false'));
+});
 function workplaceOptions(equipmentId){
  const value=equipmentWorkplace(equipmentId);
  const workplaces=Array.from(new Set(db.equipment.map(x=>String(x.workplace||'').trim()).filter(Boolean)));
- return `<input name="workplace" list="recordWorkplaceOptions" value="${esc(value)}" placeholder="職場を入力・選択" autocomplete="off" onchange="updateRecordByWorkplace(this)"><datalist id="recordWorkplaceOptions">${workplaces.map(w=>`<option value="${esc(w)}"></option>`).join('')}</datalist>`;
+ return recordFieldPicker('workplace',value,'職場を入力・選択','workplace',workplaces.map(w=>({value:w,label:w})));
 }
 function modelOptions(equipmentId){
  const value=equipmentModel(equipmentId);
  const models=Array.from(new Set(db.equipment.map(x=>String(x.model||'').trim()).filter(Boolean)));
- return `<input name="model" list="recordModelOptions" value="${esc(value)}" placeholder="型式を入力・選択" autocomplete="off" onchange="updateRecordByModel(this)"><datalist id="recordModelOptions">${models.map(m=>`<option value="${esc(m)}"></option>`).join('')}</datalist>`;
+ return recordFieldPicker('model',value,'型式を入力・選択','model',models.map(m=>({value:m,label:m})));
 }
-function eqOptions(sel){return `<input name="equipment" list="recordEquipmentOptions" value="${esc(sel||'')}" placeholder="設備番号を入力・選択" autocomplete="off" onchange="updateRecordWorkplace(this)"><datalist id="recordEquipmentOptions">${db.equipment.map(x=>`<option value="${esc(x.id)}" label="${esc(x.name)} / ${esc(x.model||'')}${x.archived?'（削除待ち）':''}"></option>`).join('')}</datalist>`}
+function eqOptions(sel){
+ const equipment=db.equipment.filter(x=>!x.archived);
+ return recordFieldPicker('equipment',sel||'','設備番号を入力・選択','equipment',equipment.map(x=>({value:x.id,label:x.id+' — '+(x.name||'')+(x.model?' / '+x.model:'')})));
+}
 
 function openPartEdit(partId){
  const targetId=String(partId??'').trim();
