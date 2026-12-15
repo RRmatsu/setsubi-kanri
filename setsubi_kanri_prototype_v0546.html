@@ -151,6 +151,16 @@ th.location-group{background:#e8eef5;text-align:center;border-left:2px solid #cb
 .stock-use-part-menu .stock-use-part-empty{padding:8px;color:var(--muted);font-size:12px}
 @media(max-width:760px){#parts .stock-use-part-picker{width:100%;min-width:0}#parts .stock-use-part-picker>input{width:100%;min-width:0}}
 
+
+/* 点検・修理登録：設備関連項目の候補を空欄から選択できるカスタムピッカー */
+.record-field-picker{position:relative;display:flex;align-items:stretch;gap:4px;width:100%;min-width:0}
+.record-field-picker>input{flex:1 1 auto;width:100%;min-width:0}
+.record-field-picker>button{flex:0 0 38px;min-width:38px;padding:6px;line-height:1;background:#e8eef5;color:#17324d;border:1px solid #cbd5e1}
+.record-field-menu{position:absolute;left:0;right:0;top:calc(100% + 3px);z-index:10020;max-height:240px;overflow:auto;background:#fff;border:1px solid #9aaabd;border-radius:7px;box-shadow:0 6px 18px #0003;padding:4px}
+.record-field-menu.hidden{display:none!important}
+.record-field-menu button{display:block;width:100%;padding:8px 10px;text-align:left;background:#fff;color:#203040;border-radius:4px;font-size:13px;font-weight:400;white-space:normal;line-height:1.4}
+.record-field-menu button:hover,.record-field-menu button:focus{background:#edf4fb;outline:1px solid #9bbce0}
+.record-field-menu .record-field-empty{padding:9px;color:#64748b;font-size:12px}
 </style>
 </head>
 <body>
@@ -333,7 +343,7 @@ function openEquipment(id=''){
  <label class="field">メーカー<input name="maker" value="${esc(x.maker)}" placeholder="例：オークマ"></label>
  <label class="field">設置場所<input name="location" value="${esc(x.location)}"></label>
  <label class="field">職場<input name="workplace" value="${esc(x.workplace)}"></label>
- <label class="field">導入年月日<div class="editable-date-control"><input name="installed" type="text" inputmode="numeric" autocomplete="off" placeholder="yyyy/mm/dd" value="${esc(x.installed).replace(/-/g,'/')}"><input class="editable-date-picker" type="date" tabindex="-1" aria-hidden="true" onchange="syncEditableDateFromPicker(this)"><button type="button" class="secondary" onclick="openEditableDatePicker(this,'installed')">日付選択</button></div></label>
+ <label class="field">導入年月日<input name="installed" type="date" value="${normalizeInspectionDateValue(x.installed)||''}"></label>
  <label class="field full">備考<textarea name="memo">${esc(x.memo)}</textarea></label></div></fieldset>
  <div class="actions">${x.archived?`<button type="button" onclick="restoreEquipment('${esc(x.id)}')">復帰する</button>`:`<button>保存する</button>`}<button type="button" class="secondary" onclick="closeModal()">キャンセル</button>${id?`<button type="button" class="btn-delete delete-action" onclick="deleteEquipment('${esc(x.id)}')">${x.archived?'完全削除':'削除（一覧から退避）'}</button>`:``}</div></form>`;
  openModal();
@@ -517,7 +527,7 @@ function inspectionEditTableFields(editing){
  '<tr><th>設備番号</th><td>'+eqOptions(x.equipment||'')+'</td></tr>'+
  '<tr><th>職場</th><td>'+workplaceOptions(x.equipment||'')+'</td></tr>'+
  '<tr><th>型式</th><td>'+modelOptions(x.equipment||'')+'</td></tr>'+
- '<tr><th>点検実施日</th><td><div class="inspection-date-control"><input id="inspectionDateInput" name="inspectionDate" type="text" inputmode="numeric" autocomplete="off" placeholder="yyyy/mm/dd" aria-label="点検実施日（yyyy/mm/dd）" value="'+v('inspectionDate').replace(/-/g,'/')+'"><input class="inspection-date-picker" type="date" tabindex="-1" aria-hidden="true" onchange="syncInspectionDateFromPicker(this)"><button type="button" class="secondary" onclick="openInspectionDatePicker(this)" aria-label="点検実施日のカレンダーを開く">日付選択</button></div></td></tr>'+
+ '<tr><th>点検実施日</th><td><input id="inspectionDateInput" name="inspectionDate" type="date" aria-label="点検実施日" value="'+(normalizeInspectionDateValue(x.inspectionDate)||'')+'"></td></tr>'+
  '<tr><th>点検内容</th><td><textarea name="content" required>'+v('content')+'</textarea></td></tr>'+
  '<tr><th>結果</th><td><select name="result">'+['未実施','良好','要経過観察','要修理'].map(o=>'<option'+((x.result||'未実施')===o?' selected':'')+'>'+o+'</option>').join('')+'</select></td></tr>'+
  '<tr><th>担当者</th><td><input name="person" value="'+v('person')+'"></td></tr>'+
@@ -531,7 +541,7 @@ function repairEditTableFields(editing){
  const idField=x._id?'<input type="hidden" name="_id" value="'+v('_id')+'">':'';
  return idField+
  '<div class="repair-edit-sheet"><table class="repair-edit-table"><tbody>'+
- '<tr><th>発生日</th><td><div class="editable-date-control"><input name="date" type="text" inputmode="numeric" autocomplete="off" placeholder="yyyy/mm/dd" value="'+(esc(x.date)||today()).replace(/-/g,'/')+'"><input class="editable-date-picker" type="date" tabindex="-1" aria-hidden="true" onchange="syncEditableDateFromPicker(this)"><button type="button" class="secondary" onclick="openEditableDatePicker(this,\'date\')">日付選択</button></div></td></tr>'+
+ '<tr><th>発生日</th><td><input name="date" type="date" value="'+(normalizeInspectionDateValue(x.date)||today())+'"></td></tr>'+
  '<tr><th>設備番号</th><td>'+eqOptions(x.equipment||'')+'</td></tr>'+
  '<tr><th>職場</th><td>'+workplaceOptions(x.equipment||'')+'</td></tr>'+
  '<tr><th>型式</th><td>'+modelOptions(x.equipment||'')+'</td></tr>'+
@@ -552,6 +562,7 @@ function openRecord(type,editId){
  isR?`${editing?`<input type="hidden" name="_id" value="${v('_id')}">`:''}<label class="field">発生日<input name="date" type="date" value="${editing?esc(editing.date)||today():today()}"></label><label class="field">職場${workplaceOptions(editing?editing.equipment:'')}</label><label class="field">設備番号${eqOptions(editing?editing.equipment:'')}</label><label class="field">アラーム番号<input name="alarmNo" value="${v('alarmNo')}"></label><label class="field full">詳細<input name="detail" value="${editing?esc(editing.detail??editing.issue??''):''}" placeholder="故障・アラームの詳細（未入力のまま保存できます）"></label><label class="field">原因<input name="cause" value="${v('cause')}"></label><label class="field">対応内容<input name="action" value="${v('action')}"></label><label class="field">担当者<input name="person" value="${v('person')}"></label><label class="field full">メモ（状況記録用）<textarea name="memo">${v('memo')}</textarea></label>`:
  `<label class="field">型式<input name="model"></label><label class="field">名称<input name="name" required></label><label class="field">メーカー<input name="maker"></label><label class="field">管理番号<input name="id" required placeholder="例：P-001"></label><label class="field">最終購入金額<input name="lastPurchasePrice" type="number" min="0" step="1" placeholder="円"></label></div><div class="stock-location-grid"><section class="stock-location-group"><h3>本社</h3><div class="stock-location-fields"><label class="field">最低保有数<input name="honshaMax" type="number" min="0" step="1" value="0"></label><label class="field">在庫数<input name="honshaStock" type="number" min="0" step="1" value="0"></label></div></section><section class="stock-location-group"><h3>大型</h3><div class="stock-location-fields"><label class="field">最低保有数<input name="ogataMax" type="number" min="0" step="1" value="0"></label><label class="field">在庫数<input name="ogataStock" type="number" min="0" step="1" value="0"></label></div></section><section class="stock-location-group"><h3>可児</h3><div class="stock-location-fields"><label class="field">最低保有数<input name="kaniMax" type="number" min="0" step="1" value="0"></label><label class="field">在庫数<input name="kaniStock" type="number" min="0" step="1" value="0"></label></div></section><section class="stock-location-group"><h3>鳥取</h3><div class="stock-location-fields"><label class="field">最低保有数<input name="tottoriMax" type="number" min="0" step="1" value="0"></label><label class="field">在庫数<input name="tottoriStock" type="number" min="0" step="1" value="0"></label></div></section></div>`;
  document.getElementById('modalBody').innerHTML=`<h2>${title}</h2>${isR?'<p class="muted">故障発生時にまず日付と設備だけ入れて保存し、原因・対応は後から「編集」で追記できます。</p>':''}<form onsubmit="saveRecord(event,'${type}')">${isI?inspectionEditTableFields(editing):isR?repairEditTableFields(editing):`<div class="gridform">${fields}</div>`}<div class="actions"><button>保存する</button><button type="button" class="secondary" onclick="closeModal()">キャンセル</button>${isI&&editing?`<button type="button" class="danger delete-action" onclick="deleteInspection('${esc(editing._id)}')">削除</button>`:''}</div></form>`;openModal();
+ if(isI||isR){const dialog=document.querySelector('#modal .dialog');if(dialog)dialog.scrollTop=0;const body=document.getElementById('modalBody');if(body)body.scrollTop=0;}
 }
 function equipmentWorkplace(id){const x=db.equipment.find(e=>String(e.id)===String(id));return x?String(x.workplace||''):''}
 function equipmentModel(id){const x=db.equipment.find(e=>String(e.id)===String(id));return x?String(x.model||''):''}
@@ -589,17 +600,52 @@ function updateRecordByWorkplace(input){
  if(model)model.value='';
  if(matches.length>1)alert('同じ職場に複数の設備があります。設備番号または型式を入力・選択してください。');
 }
+function recordFieldPicker(name,value,placeholder,kind,items){
+ const id='recordPicker_'+name;
+ const options=items.map(item=>({value:String(item.value??''),label:String(item.label??item.value??'')})).filter(item=>item.value.trim());
+ return `<div class="record-field-picker"><input id="${id}" name="${name}" value="${esc(value||'')}" placeholder="${placeholder}" autocomplete="off" onfocus="showRecordFieldOptions(this)" oninput="showRecordFieldOptions(this)" onchange="${kind==='equipment'?'updateRecordWorkplace(this)':kind==='workplace'?'updateRecordByWorkplace(this)':kind==='model'?'updateRecordByModel(this)':''}"><button type="button" class="secondary" aria-label="${placeholder}の候補を表示" aria-expanded="false" onclick="toggleRecordFieldOptions(this)">▼</button><div class="record-field-menu hidden" data-picker-for="${id}">${options.map(item=>`<button type="button" data-value="${esc(item.value)}" onclick="chooseRecordFieldOption('${id}',this.dataset.value)">${esc(item.label)}</button>`).join('')||'<div class="record-field-empty">候補がありません</div>'}</div></div>`;
+}
+function showRecordFieldOptions(input){
+ const menu=input?.parentElement?.querySelector('.record-field-menu');if(!menu)return;
+ const q=normalizeSearchText(input.value||'');
+ const options=Array.from(menu.querySelectorAll('button[data-value]'));
+ let shown=0;
+ options.forEach(button=>{const match=!q||normalizeSearchText(button.dataset.value).includes(q)||normalizeSearchText(button.textContent).includes(q);button.classList.toggle('hidden',!match);if(match)shown++;});
+ let empty=menu.querySelector('.record-field-empty');
+ if(!empty){empty=document.createElement('div');empty.className='record-field-empty';empty.textContent='該当する候補がありません';menu.appendChild(empty);}
+ empty.classList.toggle('hidden',shown>0);
+ menu.classList.remove('hidden');
+ input.parentElement.querySelector('button[aria-expanded]')?.setAttribute('aria-expanded','true');
+}
+function toggleRecordFieldOptions(button){
+ const picker=button.closest('.record-field-picker'),input=picker?.querySelector('input'),menu=picker?.querySelector('.record-field-menu');if(!input||!menu)return;
+ if(menu.classList.contains('hidden')){showRecordFieldOptions(input);input.focus();}
+ else{menu.classList.add('hidden');button.setAttribute('aria-expanded','false');}
+}
+function chooseRecordFieldOption(inputId,value){
+ const input=document.getElementById(inputId);if(!input)return;
+ input.value=value;input.dispatchEvent(new Event('change',{bubbles:true}));
+ input.parentElement.querySelector('.record-field-menu')?.classList.add('hidden');
+ input.parentElement.querySelector('button[aria-expanded]')?.setAttribute('aria-expanded','false');
+}
+document.addEventListener('click',event=>{
+ if(event.target.closest('.record-field-picker'))return;
+ document.querySelectorAll('.record-field-picker .record-field-menu').forEach(menu=>menu.classList.add('hidden'));
+ document.querySelectorAll('.record-field-picker button[aria-expanded]').forEach(button=>button.setAttribute('aria-expanded','false'));
+});
 function workplaceOptions(equipmentId){
  const value=equipmentWorkplace(equipmentId);
  const workplaces=Array.from(new Set(db.equipment.map(x=>String(x.workplace||'').trim()).filter(Boolean)));
- return `<input name="workplace" list="recordWorkplaceOptions" value="${esc(value)}" placeholder="職場を入力・選択" autocomplete="off" onchange="updateRecordByWorkplace(this)"><datalist id="recordWorkplaceOptions">${workplaces.map(w=>`<option value="${esc(w)}"></option>`).join('')}</datalist>`;
+ return recordFieldPicker('workplace',value,'職場を入力・選択','workplace',workplaces.map(w=>({value:w,label:w})));
 }
 function modelOptions(equipmentId){
  const value=equipmentModel(equipmentId);
  const models=Array.from(new Set(db.equipment.map(x=>String(x.model||'').trim()).filter(Boolean)));
- return `<input name="model" list="recordModelOptions" value="${esc(value)}" placeholder="型式を入力・選択" autocomplete="off" onchange="updateRecordByModel(this)"><datalist id="recordModelOptions">${models.map(m=>`<option value="${esc(m)}"></option>`).join('')}</datalist>`;
+ return recordFieldPicker('model',value,'型式を入力・選択','model',models.map(m=>({value:m,label:m})));
 }
-function eqOptions(sel){return `<input name="equipment" list="recordEquipmentOptions" value="${esc(sel||'')}" placeholder="設備番号を入力・選択" autocomplete="off" onchange="updateRecordWorkplace(this)"><datalist id="recordEquipmentOptions">${db.equipment.map(x=>`<option value="${esc(x.id)}" label="${esc(x.name)} / ${esc(x.model||'')}${x.archived?'（削除待ち）':''}"></option>`).join('')}</datalist>`}
+function eqOptions(sel){
+ return recordFieldPicker('equipment',sel||'','設備番号を入力・選択','equipment',db.equipment.map(x=>({value:x.id,label:x.id+' — '+(x.name||'')+(x.model?' / '+x.model:'')+(x.archived?'（削除待ち）':'')})));
+}
 
 function openPartEdit(partId){
  const targetId=String(partId??'').trim();
