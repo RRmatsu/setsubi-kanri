@@ -643,8 +643,7 @@ function modelOptions(equipmentId){
  return recordFieldPicker('model',value,'型式を入力・選択','model',models.map(m=>({value:m,label:m})));
 }
 function eqOptions(sel){
- const equipment=db.equipment.filter(x=>!x.archived);
- return recordFieldPicker('equipment',sel||'','設備番号を入力・選択','equipment',equipment.map(x=>({value:x.id,label:x.id+' — '+(x.name||'')+(x.model?' / '+x.model:'')})));
+ return recordFieldPicker('equipment',sel||'','設備番号を入力・選択','equipment',db.equipment.map(x=>({value:x.id,label:x.id+' — '+(x.name||'')+(x.model?' / '+x.model:'')+(x.archived?'（削除待ち）':'')})));
 }
 
 function openPartEdit(partId){
