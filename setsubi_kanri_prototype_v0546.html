@@ -343,7 +343,7 @@ function openEquipment(id=''){
  <label class="field">メーカー<input name="maker" value="${esc(x.maker)}" placeholder="例：オークマ"></label>
  <label class="field">設置場所<input name="location" value="${esc(x.location)}"></label>
  <label class="field">職場<input name="workplace" value="${esc(x.workplace)}"></label>
- <label class="field">導入年月日<div class="editable-date-control"><input name="installed" type="text" inputmode="numeric" autocomplete="off" placeholder="yyyy/mm/dd" value="${esc(x.installed).replace(/-/g,'/')}"><input class="editable-date-picker" type="date" tabindex="-1" aria-hidden="true" onchange="syncEditableDateFromPicker(this)"><button type="button" class="secondary" onclick="openEditableDatePicker(this,'installed')">日付選択</button></div></label>
+ <label class="field">導入年月日<input name="installed" type="date" value="${normalizeInspectionDateValue(x.installed)||''}"></label>
  <label class="field full">備考<textarea name="memo">${esc(x.memo)}</textarea></label></div></fieldset>
  <div class="actions">${x.archived?`<button type="button" onclick="restoreEquipment('${esc(x.id)}')">復帰する</button>`:`<button>保存する</button>`}<button type="button" class="secondary" onclick="closeModal()">キャンセル</button>${id?`<button type="button" class="btn-delete delete-action" onclick="deleteEquipment('${esc(x.id)}')">${x.archived?'完全削除':'削除（一覧から退避）'}</button>`:``}</div></form>`;
  openModal();
@@ -527,7 +527,7 @@ function inspectionEditTableFields(editing){
  '<tr><th>設備番号</th><td>'+eqOptions(x.equipment||'')+'</td></tr>'+
  '<tr><th>職場</th><td>'+workplaceOptions(x.equipment||'')+'</td></tr>'+
  '<tr><th>型式</th><td>'+modelOptions(x.equipment||'')+'</td></tr>'+
- '<tr><th>点検実施日</th><td><div class="inspection-date-control"><input id="inspectionDateInput" name="inspectionDate" type="text" inputmode="numeric" autocomplete="off" placeholder="yyyy/mm/dd" aria-label="点検実施日（yyyy/mm/dd）" value="'+v('inspectionDate').replace(/-/g,'/')+'"><input class="inspection-date-picker" type="date" tabindex="-1" aria-hidden="true" onchange="syncInspectionDateFromPicker(this)"><button type="button" class="secondary" onclick="openInspectionDatePicker(this)" aria-label="点検実施日のカレンダーを開く">日付選択</button></div></td></tr>'+
+ '<tr><th>点検実施日</th><td><input id="inspectionDateInput" name="inspectionDate" type="date" aria-label="点検実施日" value="'+(normalizeInspectionDateValue(x.inspectionDate)||'')+'"></td></tr>'+
  '<tr><th>点検内容</th><td><textarea name="content" required>'+v('content')+'</textarea></td></tr>'+
  '<tr><th>結果</th><td><select name="result">'+['未実施','良好','要経過観察','要修理'].map(o=>'<option'+((x.result||'未実施')===o?' selected':'')+'>'+o+'</option>').join('')+'</select></td></tr>'+
  '<tr><th>担当者</th><td><input name="person" value="'+v('person')+'"></td></tr>'+
@@ -541,7 +541,7 @@ function repairEditTableFields(editing){
  const idField=x._id?'<input type="hidden" name="_id" value="'+v('_id')+'">':'';
  return idField+
  '<div class="repair-edit-sheet"><table class="repair-edit-table"><tbody>'+
- '<tr><th>発生日</th><td><div class="editable-date-control"><input name="date" type="text" inputmode="numeric" autocomplete="off" placeholder="yyyy/mm/dd" value="'+(esc(x.date)||today()).replace(/-/g,'/')+'"><input class="editable-date-picker" type="date" tabindex="-1" aria-hidden="true" onchange="syncEditableDateFromPicker(this)"><button type="button" class="secondary" onclick="openEditableDatePicker(this,\'date\')">日付選択</button></div></td></tr>'+
+ '<tr><th>発生日</th><td><input name="date" type="date" value="'+(normalizeInspectionDateValue(x.date)||today())+'"></td></tr>'+
  '<tr><th>設備番号</th><td>'+eqOptions(x.equipment||'')+'</td></tr>'+
  '<tr><th>職場</th><td>'+workplaceOptions(x.equipment||'')+'</td></tr>'+
  '<tr><th>型式</th><td>'+modelOptions(x.equipment||'')+'</td></tr>'+
