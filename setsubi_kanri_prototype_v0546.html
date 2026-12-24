@@ -161,6 +161,20 @@ th.location-group{background:#e8eef5;text-align:center;border-left:2px solid #cb
 .record-field-menu button{display:block;width:100%;padding:8px 10px;text-align:left;background:#fff;color:#203040;border-radius:4px;font-size:13px;font-weight:400;white-space:normal;line-height:1.4}
 .record-field-menu button:hover,.record-field-menu button:focus{background:#edf4fb;outline:1px solid #9bbce0}
 .record-field-menu .record-field-empty{padding:9px;color:#64748b;font-size:12px}
+
+/* 画面幅の拡張：PCではアプリ領域をブラウザーの左右いっぱいに使用 */
+.wrap{
+  max-width:none;
+  width:100%;
+  margin-left:0;
+  margin-right:0;
+  padding-left:12px;
+  padding-right:12px;
+}
+@media(max-width:760px){
+  .wrap{padding-left:8px;padding-right:8px;}
+}
+
 </style>
 </head>
 <body>
