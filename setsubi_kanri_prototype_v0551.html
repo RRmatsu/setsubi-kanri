@@ -191,10 +191,13 @@ th.location-group{background:#e8eef5;text-align:center;border-left:2px solid #cb
 @media(max-width:760px){.app-sidebar{top:72px;bottom:30px;width:132px;padding:8px 5px}.wrap{margin-left:132px!important;width:calc(100% - 132px)!important;padding-left:8px;padding-right:8px}.app-sidebar>.tab,.sidebar-item>.tab{font-size:11px;padding:8px 5px}.sidebar-pop{font-size:10px;padding:4px}.home-shortcuts{grid-template-columns:1fr}}
 
 
-/* 試作版 0.5.5.1：サイドバー操作を左下の単一アイコンに集約 */
+/* 試作版 0.5.5.1：サイドバー操作を左下の単一アイコンに集約／別タブ起動アイコン */
 .sidebar-toggle{position:fixed;left:10px;bottom:8px;z-index:30;width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center;background:#fff;color:var(--navy);border:1px solid #b9c7d6;border-radius:10px;box-shadow:0 2px 7px #0003}
 .sidebar-toggle:hover{background:#edf4fb}
 .sidebar-toggle svg{width:22px;height:22px;display:block}
+.sidebar-pop{width:32px;min-width:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;cursor:pointer}
+.sidebar-pop svg{width:17px;height:17px;display:block}
+.sidebar-pop:hover{background:#edf4fb;border-color:#94a3b8}
 .app-sidebar{padding-top:12px}
 body.sidebar-collapsed .app-sidebar{width:0!important;padding-left:0!important;padding-right:0!important;border-right:0!important;overflow:hidden!important}
 body.sidebar-collapsed .wrap{margin-left:0!important;width:100%!important}
@@ -214,16 +217,16 @@ body.sidebar-collapsed .wrap{margin-left:0!important;width:100%!important}
 <aside id="appSidebar" class="app-sidebar" aria-label="画面切り替え">
  <div class="sidebar-heading">画面メニュー</div>
  <button class="tab active" data-tab="home">メニュー</button>
- <div class="sidebar-item"><button class="tab" data-tab="equipment">設備台帳</button><button class="sidebar-pop" type="button" onclick="openViewWindow('equipment')" title="設備台帳を別ウィンドウで開く">別窓</button></div>
- <div class="sidebar-item"><button class="tab" data-tab="inspections">点検管理</button><button class="sidebar-pop" type="button" onclick="openViewWindow('inspections')" title="点検管理を別ウィンドウで開く">別窓</button></div>
- <div class="sidebar-item"><button class="tab" data-tab="inspectionsHistory">点検履歴</button><button class="sidebar-pop" type="button" onclick="openViewWindow('inspectionsHistory')" title="点検履歴を別ウィンドウで開く">別窓</button></div>
- <div class="sidebar-item"><button class="tab" data-tab="repairs">修理・故障</button><button class="sidebar-pop" type="button" onclick="openViewWindow('repairs')" title="修理・故障を別ウィンドウで開く">別窓</button></div>
- <div class="sidebar-item"><button class="tab" data-tab="repairsHistory">修理・故障履歴</button><button class="sidebar-pop" type="button" onclick="openViewWindow('repairsHistory')" title="修理・故障履歴を別ウィンドウで開く">別窓</button></div>
- <div class="sidebar-item"><button class="tab" data-tab="parts">部品管理</button><button class="sidebar-pop" type="button" onclick="openViewWindow('parts')" title="部品管理を別ウィンドウで開く">別窓</button></div>
+ <div class="sidebar-item"><button class="tab" data-tab="equipment">設備台帳</button><button class="sidebar-pop" type="button" onclick="openViewWindow('equipment')" aria-label="設備台帳を新しいタブで開く" title="設備台帳を新しいタブで開く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6"/><path d="m19 5-9 9"/><path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></button></div>
+ <div class="sidebar-item"><button class="tab" data-tab="inspections">点検管理</button><button class="sidebar-pop" type="button" onclick="openViewWindow('inspections')" aria-label="点検管理を新しいタブで開く" title="点検管理を新しいタブで開く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6"/><path d="m19 5-9 9"/><path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></button></div>
+ <div class="sidebar-item"><button class="tab" data-tab="inspectionsHistory">点検履歴</button><button class="sidebar-pop" type="button" onclick="openViewWindow('inspectionsHistory')" aria-label="点検履歴を新しいタブで開く" title="点検履歴を新しいタブで開く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6"/><path d="m19 5-9 9"/><path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></button></div>
+ <div class="sidebar-item"><button class="tab" data-tab="repairs">修理・故障</button><button class="sidebar-pop" type="button" onclick="openViewWindow('repairs')" aria-label="修理・故障を新しいタブで開く" title="修理・故障を新しいタブで開く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6"/><path d="m19 5-9 9"/><path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></button></div>
+ <div class="sidebar-item"><button class="tab" data-tab="repairsHistory">修理・故障履歴</button><button class="sidebar-pop" type="button" onclick="openViewWindow('repairsHistory')" aria-label="修理・故障履歴を新しいタブで開く" title="修理・故障履歴を新しいタブで開く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6"/><path d="m19 5-9 9"/><path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></button></div>
+ <div class="sidebar-item"><button class="tab" data-tab="parts">部品管理</button><button class="sidebar-pop" type="button" onclick="openViewWindow('parts')" aria-label="部品管理を新しいタブで開く" title="部品管理を新しいタブで開く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6"/><path d="m19 5-9 9"/><path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></button></div>
 </aside>
 <section id="home" class="panel page">
  <h2>メニュー</h2>
- <p class="muted">表示したい画面を選択してください。同じウィンドウ内で切り替えるか、「別窓」で独立したウィンドウを開けます。</p>
+ <p class="muted">表示したい画面を選択してください。同じタブ内で切り替えるか、サイドバーのアイコンから各画面を新しいタブで開けます。</p>
  <div class="home-shortcuts">
   <button class="home-shortcut" onclick="tab('equipment')">設備台帳を開く</button>
   <button class="home-shortcut" onclick="tab('inspections')">点検管理を開く</button>
@@ -305,7 +308,7 @@ function today(){return new Date().toISOString().slice(0,10)}
 function tab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==name));if(history.replaceState){const u=new URL(location.href);u.searchParams.set('view',name);history.replaceState(null,'',u.href)}}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
 function toggleSidebar(){const collapsed=document.body.classList.toggle('sidebar-collapsed');const b=document.getElementById('sidebarToggle');if(b){const label=collapsed?'サイドバーを表示':'サイドバーを隠す';b.setAttribute('aria-expanded',String(!collapsed));b.setAttribute('aria-label',label);b.title=label;b.innerHTML=collapsed?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M13 9l3 3-3 3"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 9l-3 3 3 3"/></svg>'}}
-function openViewWindow(name){const allowed=['home','equipment','inspections','inspectionsHistory','repairs','repairsHistory','parts'];if(!allowed.includes(name))return;const u=new URL(location.href);u.searchParams.set('view',name);const w=window.open(u.href,'setsubi_'+name);if(!w)alert('別ウィンドウを開けませんでした。Edgeのポップアップブロックを確認してください。')}
+function openViewWindow(name){const allowed=['home','equipment','inspections','inspectionsHistory','repairs','repairsHistory','parts'];if(!allowed.includes(name))return;const u=new URL(location.href);u.searchParams.set('view',name);const w=window.open(u.href,'_blank');if(!w)alert('新しいタブを開けませんでした。Edgeのポップアップブロックを確認してください。')}
 const requestedView=new URLSearchParams(location.search).get('view');
 const validViews=['home','equipment','inspections','inspectionsHistory','repairs','repairsHistory','parts'];
 tab(validViews.includes(requestedView)?requestedView:'home');
