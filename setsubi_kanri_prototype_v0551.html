@@ -191,12 +191,13 @@ th.location-group{background:#e8eef5;text-align:center;border-left:2px solid #cb
 @media(max-width:760px){.app-sidebar{top:72px;bottom:30px;width:132px;padding:8px 5px}.wrap{margin-left:132px!important;width:calc(100% - 132px)!important;padding-left:8px;padding-right:8px}.app-sidebar>.tab,.sidebar-item>.tab{font-size:11px;padding:8px 5px}.sidebar-pop{font-size:10px;padding:4px}.home-shortcuts{grid-template-columns:1fr}}
 
 
-/* 試作版 0.5.5.1：サイドバーの表示・非表示切替 */
-.sidebar-toggle{position:fixed;top:86px;left:8px;z-index:30;padding:7px 9px;font-size:11px;line-height:1.3;background:#fff;color:var(--navy);border:1px solid #b9c7d6;box-shadow:0 1px 4px #0002}
-.app-sidebar{padding-top:48px}
+/* 試作版 0.5.5.1：サイドバー操作を左下の単一アイコンに集約 */
+.sidebar-toggle{position:fixed;left:10px;bottom:8px;z-index:30;width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center;background:#fff;color:var(--navy);border:1px solid #b9c7d6;border-radius:10px;box-shadow:0 2px 7px #0003}
+.sidebar-toggle:hover{background:#edf4fb}
+.sidebar-toggle svg{width:22px;height:22px;display:block}
+.app-sidebar{padding-top:12px}
 body.sidebar-collapsed .app-sidebar{width:0!important;padding-left:0!important;padding-right:0!important;border-right:0!important;overflow:hidden!important}
 body.sidebar-collapsed .wrap{margin-left:0!important;width:100%!important}
-@media(max-width:760px){.sidebar-toggle{top:78px;left:5px;padding:6px 7px}.app-sidebar{padding-top:44px}}
 
 </style>
 </head>
