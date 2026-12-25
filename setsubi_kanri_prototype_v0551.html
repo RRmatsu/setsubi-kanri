@@ -1238,9 +1238,14 @@ function exportData() {
 }
 /* 0.5.9：日付・数値入力を手入力しやすくし、カレンダーと上下操作も維持 */
 function installEditableInputControls(root=document){
- const scope=root.querySelectorAll?root:document;
- scope.querySelectorAll('input[type="date"],input[type="month"],input[type="number"],input[name="date"][type="text"]').forEach(input=>{
-  if(input.dataset.inputEnhanced==="true")return;
+ const selector='input[type="date"]:not(.date-native-picker),input[type="month"]:not(.date-native-picker),input[type="number"],input[name="date"][type="text"]:not([data-input-enhanced="true"])';
+ const scope=root?.querySelectorAll?root:document;
+ const candidates=[];
+ // MutationObserverでinput要素そのものが追加された場合も処理対象にする。
+ if(scope!==document&&scope.nodeType===1&&scope.matches?.(selector))candidates.push(scope);
+ candidates.push(...scope.querySelectorAll(selector));
+ candidates.forEach(input=>{
+  if(input.dataset.inputEnhanced==="true"||input.classList.contains("date-native-picker"))return;
   if(input.type==="date"||input.type==="month"||(input.name==="date"&&input.type==="text")){
    const kind=input.type==="month"?"month":"date",originalValue=input.value||"";
    const wrapper=document.createElement("span");wrapper.className="date-editable-control";
@@ -1250,17 +1255,18 @@ function installEditableInputControls(root=document){
    const picker=document.createElement("input");picker.type=kind;picker.className="date-native-picker";picker.tabIndex=-1;picker.setAttribute("aria-hidden","true");
    picker.value=kind==="month"?originalValue:(originalValue?originalValue.replace(/\//g,"-"):"");
    picker.addEventListener("change",()=>{input.value=kind==="month"?picker.value:picker.value.replace(/-/g,"/");input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));});
-   const button=document.createElement("button");button.type="button";button.className="date-calendar-button";button.textContent="カレンダー";button.setAttribute("aria-label","カレンダーから日付を選択");
+   const button=document.createElement("button");button.type="button";button.className="date-calendar-button";button.textContent="カレンダー";button.setAttribute("aria-label",kind==="month"?"年月を選択":"日付を選択");
    button.addEventListener("click",()=>{if(kind==="date"){const normalized=normalizeInspectionDateValue(input.value);picker.value=normalized||"";}else{picker.value=/^\d{4}-\d{2}$/.test(input.value)?input.value:"";}if(typeof picker.showPicker==="function"){try{picker.showPicker();return;}catch(error){}}picker.click();});
    input.parentNode.insertBefore(wrapper,input);wrapper.append(input,picker,button);return;
   }
   if(input.type==="number"){
-   const originalWidth=input.style.width,min=input.getAttribute("min"),max=input.getAttribute("max"),step=input.getAttribute("step")||"1";
+   const originalWidth=input.style.width,min=input.getAttribute("min"),max=input.getAttribute("max"),stepAttribute=input.getAttribute("step")||"1";
+   const step=stepAttribute==="any"?1:Number(stepAttribute);
    const wrapper=document.createElement("span");wrapper.className="numeric-input-control";if(originalWidth)wrapper.style.width=originalWidth;
    input.style.width="100%";input.style.minWidth="0";input.type="text";input.inputMode=String(step).includes(".")?"decimal":"numeric";input.autocomplete="off";input.classList.add("numeric-editable-input");input.dataset.inputEnhanced="true";
-   input.dataset.numericMin=min??"";input.dataset.numericMax=max??"";input.dataset.numericStep=step;
+   input.dataset.numericMin=min??"";input.dataset.numericMax=max??"";input.dataset.numericStep=String(Number.isFinite(step)&&step>0?step:1);
    const buttons=document.createElement("span");buttons.className="numeric-step-buttons";
-   const makeStepButton=(label,delta)=>{const button=document.createElement("button");button.type="button";button.textContent=label;button.tabIndex=-1;button.setAttribute("aria-label",delta>0?"数値を増やす":"数値を減らす");button.addEventListener("click",()=>{const current=input.value.trim()===""?0:Number(input.value);if(!Number.isFinite(current))return;const next=current+delta*Number(step||1);const bounded=Math.max(min==null?-Infinity:Number(min),Math.min(max==null?Infinity:Number(max),next));const decimals=(String(step).split(".")[1]||"").length;input.value=String(Number(bounded.toFixed(Math.min(decimals+2,8))));input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));});return button;};
+   const makeStepButton=(label,delta)=>{const button=document.createElement("button");button.type="button";button.textContent=label;button.tabIndex=-1;button.setAttribute("aria-label",delta>0?"数値を増やす":"数値を減らす");button.addEventListener("click",()=>{const current=input.value.trim()===""?0:Number(input.value);if(!Number.isFinite(current))return;const next=current+delta*Number(input.dataset.numericStep||1);const lower=min==null?-Infinity:Number(min),upper=max==null?Infinity:Number(max);const bounded=Math.max(lower,Math.min(upper,next));const decimals=(String(input.dataset.numericStep).split(".")[1]||"").length;input.value=String(Number(bounded.toFixed(Math.min(decimals+2,8))));input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));});return button;};
    buttons.append(makeStepButton("▲",1),makeStepButton("▼",-1));
    input.addEventListener("keydown",event=>{if(event.key==="ArrowUp"||event.key==="ArrowDown"){event.preventDefault();buttons.children[event.key==="ArrowUp"?0:1].click();}});
    input.parentNode.insertBefore(wrapper,input);wrapper.append(input,buttons);
