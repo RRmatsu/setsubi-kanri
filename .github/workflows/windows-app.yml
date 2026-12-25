@@ -34,18 +34,19 @@ jobs:
       - name: 実行時依存パッケージの脆弱性を検査
         run: npm audit --omit=dev --audit-level=high
         continue-on-error: true
-      - name: Windowsインストーラーを作成
+      - name: Windowsインストーラーを作成・公開
         shell: pwsh
         run: |
-          if ("${{ github.ref_type }}" -eq "tag") {
+          if ("$env:GITHUB_REF_TYPE" -eq "tag" -or "$env:PUBLISH_RELEASE" -eq "true") {
             npm exec electron-builder -- --win nsis --publish always
           } else {
             npm exec electron-builder -- --win nsis --publish never
           }
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUBLISH_RELEASE: ${{ github.event.head_commit.message == '公開 v0.5.12' }}
       - name: インストーラーを保存
-        if: github.ref_type != 'tag'
+        if: github.ref_type != 'tag' && github.event.head_commit.message != '公開 v0.5.12'
         uses: actions/upload-artifact@v4
         with:
           name: 設備保全管理システム-Windowsインストーラー
