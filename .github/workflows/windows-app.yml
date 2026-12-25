@@ -3,6 +3,7 @@ name: Windowsアプリのビルド・公開
 on:
   push:
     branches:
+      - main
       - experiment/windows-app-github-updater
     tags:
       - "v*"
