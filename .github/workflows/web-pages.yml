@@ -24,6 +24,8 @@ jobs:
     steps:
       - name: ソースコードを取得
         uses: actions/checkout@v4
+      - name: GitHub Pagesの設定を確認
+        uses: actions/configure-pages@v5
       - name: Web版の公開ファイルを準備
         run: |
           mkdir -p _site
