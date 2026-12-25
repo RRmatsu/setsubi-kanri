@@ -1,0 +1,30 @@
+name: 0.5.9確認用HTMLをダウンロード可能にする
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fix/0.5.9-date-picker-observer
+    paths:
+      - setsubi_kanri_prototype_v0551.html
+      - .github/workflows/web-preview-artifact.yml
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: ソースコードを取得
+        uses: actions/checkout@v4
+      - name: 確認用HTMLを準備
+        run: |
+          mkdir -p preview
+          cp setsubi_kanri_prototype_v0551.html preview/設備管理_0.5.9_確認用.html
+      - name: 確認用HTMLを保存
+        uses: actions/upload-artifact@v4
+        with:
+          name: 設備管理-0.5.9-確認用HTML
+          path: preview/設備管理_0.5.9_確認用.html
+          retention-days: 7
