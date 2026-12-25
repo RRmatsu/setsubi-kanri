@@ -1,6 +1,6 @@
 {
   "name": "setsubi-kanri-desktop",
-  "version": "0.5.8",
+  "version": "0.5.9",
   "description": "設備保全管理システム Windowsアプリ",
   "main": "electron/main.js",
   "author": "RRmatsu",
