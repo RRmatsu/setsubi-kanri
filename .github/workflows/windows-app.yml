@@ -4,11 +4,11 @@ on:
   push:
     branches:
       - main
-      - fix/0.5.9-date-picker-observer
-      - experiment/windows-app-github-updater
-      - release/v0.5.9
     tags:
       - "v*"
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -34,23 +34,10 @@ jobs:
       - name: 実行時依存パッケージの脆弱性を検査
         run: npm audit --omit=dev --audit-level=high
         continue-on-error: true
-      - name: 公開用タグを作成
-        if: github.ref == 'refs/heads/release/v0.5.9'
-        shell: pwsh
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          $existingTag = git ls-remote --tags origin refs/tags/v0.5.9
-          if (-not $existingTag) {
-            git tag v0.5.9
-            git push origin refs/tags/v0.5.9
-          } else {
-            Write-Host "v0.5.9タグは既に存在するため作成を省略します"
-          }
       - name: Windowsインストーラーを作成
         shell: pwsh
         run: |
-          if ("${{ github.ref_type }}" -eq "tag" -or "${{ github.ref }}" -eq "refs/heads/release/v0.5.9") {
+          if ("${{ github.ref_type }}" -eq "tag") {
             npm exec electron-builder -- --win nsis --publish always
           } else {
             npm exec electron-builder -- --win nsis --publish never

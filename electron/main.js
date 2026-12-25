@@ -129,6 +129,8 @@ ipcMain.handle("settings:choose-repair-folder", async () => {
   if (result.canceled || !result.filePaths[0]) return readSettings();
   return writeSettings({ repairFolder: result.filePaths[0] });
 });
+ipcMain.handle("settings:clear-inspection-folder", () => writeSettings({ inspectionFolder: "" }));
+ipcMain.handle("settings:clear-repair-folder", () => writeSettings({ repairFolder: "" }));
 ipcMain.handle("folder:open-inspection", async () => {
   const folder = readSettings().inspectionFolder;
   if (!folder) return { opened: false, reason: "not-configured" };

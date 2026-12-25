@@ -3,6 +3,8 @@ contextBridge.exposeInMainWorld("desktopAPI", {
   getSettings: () => ipcRenderer.invoke("settings:get"),
   chooseInspectionFolder: () => ipcRenderer.invoke("settings:choose-inspection-folder"),
   chooseRepairFolder: () => ipcRenderer.invoke("settings:choose-repair-folder"),
+  clearInspectionFolder: () => ipcRenderer.invoke("settings:clear-inspection-folder"),
+  clearRepairFolder: () => ipcRenderer.invoke("settings:clear-repair-folder"),
   openInspectionFolder: () => ipcRenderer.invoke("folder:open-inspection"),
   openRepairFolder: () => ipcRenderer.invoke("folder:open-repair"),
   getVersion: () => ipcRenderer.invoke("app:version"),
