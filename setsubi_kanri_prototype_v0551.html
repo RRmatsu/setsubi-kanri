@@ -1266,7 +1266,8 @@ function installEditableInputControls(root=document){
    input.parentNode.insertBefore(wrapper,input);wrapper.append(input,buttons);
   }
  });
- scope.querySelectorAll("form").forEach(form=>{
+ const forms=scope.matches?.("form")?[scope,...scope.querySelectorAll("form")]:[...scope.querySelectorAll("form")];
+ forms.forEach(form=>{
   if(form.dataset.inputValidationReady==="true")return;form.dataset.inputValidationReady="true";
   form.addEventListener("submit",event=>{
    for(const input of form.querySelectorAll(".date-editable-input")){const value=input.value.trim();if(!value)continue;const valid=input.placeholder==="YYYY-MM"?/^\d{4}-(0[1-9]|1[0-2])$/.test(value):!!normalizeInspectionDateValue(value);if(!valid){event.preventDefault();alert(input.placeholder==="YYYY-MM"?"年月は YYYY-MM 形式で入力してください。":"日付は YYYY/MM/DD 形式で正しく入力してください。");input.focus();return;}}
