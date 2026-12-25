@@ -1,23 +1,96 @@
-const { app, BrowserWindow, ipcMain, dialog, shell } = require("electron");
+const { app, BrowserWindow, ipcMain, dialog, shell, Menu } = require("electron");
 const { autoUpdater } = require("electron-updater");
 const fs = require("node:fs");
 const path = require("node:path");
 
 let mainWindow;
 const settingsPath = () => path.join(app.getPath("userData"), "desktop-settings.json");
+
 function readSettings() {
   try { return JSON.parse(fs.readFileSync(settingsPath(), "utf8")); }
   catch { return { inspectionFolder: "", repairFolder: "" }; }
 }
+
 function writeSettings(next) {
   const merged = { ...readSettings(), ...next };
   fs.mkdirSync(path.dirname(settingsPath()), { recursive: true });
   fs.writeFileSync(settingsPath(), JSON.stringify(merged, null, 2), "utf8");
   return merged;
 }
+
 function sendUpdateStatus(payload) {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send("app:update-status", payload);
 }
+
+// Windows版のアプリケーションメニューを日本語で構成する。
+function createApplicationMenu() {
+  const template = [
+    {
+      label: "ファイル",
+      submenu: [
+        { role: "close", label: "ウィンドウを閉じる", accelerator: "Alt+F4" },
+        { type: "separator" },
+        { role: "quit", label: "終了" }
+      ]
+    },
+    {
+      label: "編集",
+      submenu: [
+        { role: "undo", label: "元に戻す", accelerator: "Ctrl+Z" },
+        { role: "redo", label: "やり直す", accelerator: "Ctrl+Y" },
+        { type: "separator" },
+        { role: "cut", label: "切り取り", accelerator: "Ctrl+X" },
+        { role: "copy", label: "コピー", accelerator: "Ctrl+C" },
+        { role: "paste", label: "貼り付け", accelerator: "Ctrl+V" },
+        { role: "delete", label: "削除" },
+        { type: "separator" },
+        { role: "selectAll", label: "すべて選択", accelerator: "Ctrl+A" }
+      ]
+    },
+    {
+      label: "表示",
+      submenu: [
+        { role: "reload", label: "再読み込み", accelerator: "Ctrl+R" },
+        { role: "forceReload", label: "強制再読み込み", accelerator: "Ctrl+Shift+R" },
+        { type: "separator" },
+        { role: "resetZoom", label: "拡大率を標準に戻す" },
+        { role: "zoomIn", label: "拡大する", accelerator: "Ctrl+=" },
+        { role: "zoomOut", label: "縮小する", accelerator: "Ctrl+-" },
+        { type: "separator" },
+        { role: "togglefullscreen", label: "全画面表示", accelerator: "F11" }
+      ]
+    },
+    {
+      label: "ウィンドウ",
+      submenu: [
+        { role: "minimize", label: "最小化" },
+        { role: "zoom", label: "拡大・縮小" },
+        { type: "separator" },
+        { role: "close", label: "閉じる" }
+      ]
+    },
+    {
+      label: "ヘルプ",
+      submenu: [
+        {
+          label: "バージョン情報",
+          click: async () => {
+            const version = app.getVersion();
+            await dialog.showMessageBox(mainWindow, {
+              type: "info",
+              title: "バージョン情報",
+              message: "設備保全管理システム",
+              detail: `Windows版 バージョン ${version}`
+            });
+          }
+        }
+      ]
+    }
+  ];
+
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1440, height: 950, minWidth: 900, minHeight: 650,
@@ -29,7 +102,9 @@ function createWindow() {
   });
   mainWindow.loadFile(path.join(__dirname, "..", "setsubi_kanri_prototype_v0551.html"));
 }
+
 app.whenReady().then(() => {
+  createApplicationMenu();
   autoUpdater.autoDownload = false;
   autoUpdater.autoInstallOnAppQuit = true;
   autoUpdater.on("checking-for-update", () => sendUpdateStatus({ state: "checking" }));
