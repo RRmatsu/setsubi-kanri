@@ -8,101 +8,47 @@ on:
       - opened
       - synchronize
       - reopened
-      - closed
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
   pull-requests: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
+  issues: write
 
 jobs:
-  preview:
-    if: github.event.action != 'closed'
+  preview-link:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}previews/pr-${{ github.event.pull_request.number }}/
     steps:
-      - name: mainのWeb版を取得
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          path: main-source
-      - name: PRの確認対象を取得
+      - name: PRのHTMLファイルを取得
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-          path: pr-source
-      - name: GitHub Pagesの設定を確認
-        uses: actions/configure-pages@v5
-      - name: 本番版と確認版を分けて準備
-        env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          mkdir -p _site/previews/pr-${PR_NUMBER}
-          cp main-source/setsubi_kanri_prototype_v0551.html _site/index.html
-          cp pr-source/setsubi_kanri_prototype_v0551.html _site/previews/pr-${PR_NUMBER}/index.html
-      - name: 公開ファイルをアップロード
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-      - name: 確認用ページを公開
-        id: deployment
-        uses: actions/deploy-pages@v4
-      - name: PRに確認用URLを記載
+      - name: 確認用HTMLの存在を確認
+        run: test -s setsubi_kanri_prototype_v0551.html
+      - name: PRにブラウザー確認用URLを記載
         uses: actions/github-script@v7
-        env:
-          PREVIEW_URL: ${{ steps.deployment.outputs.page_url }}previews/pr-${{ github.event.pull_request.number }}/
         with:
           script: |
             const marker = '<!-- web-preview-url -->';
-            const body = marker + '\\n確認用Webページ：' + process.env.PREVIEW_URL + '\\n\\nこのURLはPRの変更確認専用です。通常利用するWeb版（トップページ）はmainの内容のままです。';
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const sha = context.payload.pull_request.head.sha;
+            const source = `https://github.com/${owner}/${repo}/blob/${sha}/setsubi_kanri_prototype_v0551.html`;
+            const preview = `https://htmlpreview.github.io/?${source}`;
+            const body = marker + '\n**確認用Webページ：** ' + preview +
+              '\n\nこのURLはPRの変更内容をブラウザーで確認するためのものです。mainのWeb版には反映されません。' +
+              '\n確認後、問題がなければPRの統合を判断してください。';
             const { data: comments } = await github.rest.issues.listComments({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.issue.number
+              owner, repo, issue_number: context.issue.number
             });
-            const existing = comments.find(comment => comment.user.type === 'Bot' && comment.body.includes(marker));
+            const existing = comments.find(comment =>
+              comment.user.type === 'Bot' && comment.body.includes(marker)
+            );
             if (existing) {
               await github.rest.issues.updateComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                comment_id: existing.id,
-                body
+                owner, repo, comment_id: existing.id, body
               });
             } else {
               await github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: context.issue.number,
-                body
+                owner, repo, issue_number: context.issue.number, body
               });
             }
-
-  cleanup:
-    if: github.event.action == 'closed'
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-    steps:
-      - name: mainのWeb版だけを取得
-        uses: actions/checkout@v4
-        with:
-          ref: main
-      - name: GitHub Pagesの設定を確認
-        uses: actions/configure-pages@v5
-      - name: 本番版だけを準備
-        run: |
-          mkdir -p _site
-          cp setsubi_kanri_prototype_v0551.html _site/index.html
-      - name: 公開ファイルをアップロード
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-      - name: 確認用ページを公開領域から削除
-        uses: actions/deploy-pages@v4
