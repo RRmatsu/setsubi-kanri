@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - fix/0.5.9-date-picker-observer
       - experiment/windows-app-github-updater
     tags:
       - "v*"
