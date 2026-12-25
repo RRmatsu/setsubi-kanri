@@ -7,7 +7,7 @@ let mainWindow;
 const settingsPath = () => path.join(app.getPath("userData"), "desktop-settings.json");
 function readSettings() {
   try { return JSON.parse(fs.readFileSync(settingsPath(), "utf8")); }
-  catch { return { repairFolder: "" }; }
+  catch { return { inspectionFolder: "", repairFolder: "" }; }
 }
 function writeSettings(next) {
   const merged = { ...readSettings(), ...next };
@@ -44,10 +44,22 @@ app.whenReady().then(() => {
 app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
 
 ipcMain.handle("settings:get", () => readSettings());
+ipcMain.handle("settings:choose-inspection-folder", async () => {
+  const result = await dialog.showOpenDialog(mainWindow, { title: "点検完了時に開くフォルダを選択", properties: ["openDirectory", "createDirectory"] });
+  if (result.canceled || !result.filePaths[0]) return readSettings();
+  return writeSettings({ inspectionFolder: result.filePaths[0] });
+});
 ipcMain.handle("settings:choose-repair-folder", async () => {
   const result = await dialog.showOpenDialog(mainWindow, { title: "修理・故障完了時に開くフォルダを選択", properties: ["openDirectory", "createDirectory"] });
   if (result.canceled || !result.filePaths[0]) return readSettings();
   return writeSettings({ repairFolder: result.filePaths[0] });
+});
+ipcMain.handle("folder:open-inspection", async () => {
+  const folder = readSettings().inspectionFolder;
+  if (!folder) return { opened: false, reason: "not-configured" };
+  if (!fs.existsSync(folder)) return { opened: false, reason: "not-found" };
+  const error = await shell.openPath(folder);
+  return error ? { opened: false, reason: error } : { opened: true };
 });
 ipcMain.handle("folder:open-repair", async () => {
   const folder = readSettings().repairFolder;
