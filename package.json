@@ -1,0 +1,55 @@
+{
+  "name": "setsubi-kanri-desktop",
+  "version": "0.5.6",
+  "description": "設備保全管理システム Windowsアプリ",
+  "main": "electron/main.js",
+  "author": "RRmatsu",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^34.3.0",
+    "electron-builder": "^26.0.12",
+    "electron-updater": "^6.6.2"
+  },
+  "build": {
+    "appId": "jp.rrmatsu.setsubikanri",
+    "productName": "設備保全管理システム",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "setsubi_kanri_prototype_v0551.html",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "設備保全管理システム-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "設備保全管理システム"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "RRmatsu",
+        "repo": "setsubi-kanri",
+        "releaseType": "release"
+      }
+    ]
+  }
+}
