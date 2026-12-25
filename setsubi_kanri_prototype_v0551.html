@@ -207,6 +207,21 @@ body:not(.view-home) .cards{display:none!important}
 body.sidebar-collapsed .app-sidebar{width:0!important;padding-left:0!important;padding-right:0!important;border-right:0!important;overflow:hidden!important}
 body.sidebar-collapsed .wrap{margin-left:0!important;width:100%!important}
 
+
+/* 日付・数値入力の共通操作部 */
+.date-editable-control{display:flex;align-items:center;gap:7px;width:100%;min-width:0;position:relative}
+.date-editable-control>.date-editable-input{flex:1 1 auto;width:100%;min-width:0}
+.date-native-picker{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;left:-10000px!important;top:0!important}
+.date-calendar-button{flex:0 0 auto;min-height:40px;padding:7px 10px;white-space:nowrap;background:#e8eef5;color:#17324d;border:1px solid #cbd5e1}
+.numeric-input-control{display:inline-flex;align-items:stretch;gap:3px;min-width:0;max-width:100%;vertical-align:middle}
+.numeric-input-control>.numeric-editable-input{flex:1 1 auto;min-width:0;width:100%;text-align:right}
+.numeric-step-buttons{display:flex;flex:0 0 22px;flex-direction:column;gap:1px}
+.numeric-step-buttons button{flex:1 1 50%;min-width:22px;min-height:16px;padding:0 2px;border-radius:3px;font-size:9px;line-height:1;background:#e8eef5;color:#17324d;border:1px solid #cbd5e1}
+.stock-use-tools .numeric-input-control{grid-column:2;grid-row:2;width:90px}
+.stock-use-tools .numeric-input-control>.numeric-editable-input{width:100%}
+.replenish-stock-cell .numeric-input-control,.replenish-price .numeric-input-control{width:100%}
+@media(max-width:760px){.stock-use-tools .numeric-input-control{width:100%;min-width:0}}
+
 </style>
 </head>
 <body class="sidebar-collapsed view-home">
@@ -1221,6 +1236,48 @@ function exportData() {
   document.body.appendChild(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+/* 0.5.9：日付・数値入力を手入力しやすくし、カレンダーと上下操作も維持 */
+function installEditableInputControls(root=document){
+ const scope=root.querySelectorAll?root:document;
+ scope.querySelectorAll('input[type="date"],input[type="month"],input[type="number"],input[name="date"][type="text"]').forEach(input=>{
+  if(input.dataset.inputEnhanced==="true")return;
+  if(input.type==="date"||input.type==="month"||(input.name==="date"&&input.type==="text")){
+   const kind=input.type==="month"?"month":"date",originalValue=input.value||"";
+   const wrapper=document.createElement("span");wrapper.className="date-editable-control";
+   input.dataset.inputEnhanced="true";input.type="text";input.classList.add("date-editable-input");
+   input.placeholder=kind==="month"?"YYYY-MM":"YYYY/MM/DD";input.autocomplete="off";input.inputMode="numeric";
+   if(originalValue)input.value=kind==="month"?originalValue:originalValue.replace(/-/g,"/");
+   const picker=document.createElement("input");picker.type=kind;picker.className="date-native-picker";picker.tabIndex=-1;picker.setAttribute("aria-hidden","true");
+   picker.value=kind==="month"?originalValue:(originalValue?originalValue.replace(/\//g,"-"):"");
+   picker.addEventListener("change",()=>{input.value=kind==="month"?picker.value:picker.value.replace(/-/g,"/");input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));});
+   const button=document.createElement("button");button.type="button";button.className="date-calendar-button";button.textContent="カレンダー";button.setAttribute("aria-label","カレンダーから日付を選択");
+   button.addEventListener("click",()=>{if(kind==="date"){const normalized=normalizeInspectionDateValue(input.value);picker.value=normalized||"";}else{picker.value=/^\d{4}-\d{2}$/.test(input.value)?input.value:"";}if(typeof picker.showPicker==="function"){try{picker.showPicker();return;}catch(error){}}picker.click();});
+   input.parentNode.insertBefore(wrapper,input);wrapper.append(input,picker,button);return;
+  }
+  if(input.type==="number"){
+   const originalWidth=input.style.width,min=input.getAttribute("min"),max=input.getAttribute("max"),step=input.getAttribute("step")||"1";
+   const wrapper=document.createElement("span");wrapper.className="numeric-input-control";if(originalWidth)wrapper.style.width=originalWidth;
+   input.style.width="100%";input.style.minWidth="0";input.type="text";input.inputMode=String(step).includes(".")?"decimal":"numeric";input.autocomplete="off";input.classList.add("numeric-editable-input");input.dataset.inputEnhanced="true";
+   input.dataset.numericMin=min??"";input.dataset.numericMax=max??"";input.dataset.numericStep=step;
+   const buttons=document.createElement("span");buttons.className="numeric-step-buttons";
+   const makeStepButton=(label,delta)=>{const button=document.createElement("button");button.type="button";button.textContent=label;button.tabIndex=-1;button.setAttribute("aria-label",delta>0?"数値を増やす":"数値を減らす");button.addEventListener("click",()=>{const current=input.value.trim()===""?0:Number(input.value);if(!Number.isFinite(current))return;const next=current+delta*Number(step||1);const bounded=Math.max(min==null?-Infinity:Number(min),Math.min(max==null?Infinity:Number(max),next));const decimals=(String(step).split(".")[1]||"").length;input.value=String(Number(bounded.toFixed(Math.min(decimals+2,8))));input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));});return button;};
+   buttons.append(makeStepButton("▲",1),makeStepButton("▼",-1));
+   input.addEventListener("keydown",event=>{if(event.key==="ArrowUp"||event.key==="ArrowDown"){event.preventDefault();buttons.children[event.key==="ArrowUp"?0:1].click();}});
+   input.parentNode.insertBefore(wrapper,input);wrapper.append(input,buttons);
+  }
+ });
+ scope.querySelectorAll("form").forEach(form=>{
+  if(form.dataset.inputValidationReady==="true")return;form.dataset.inputValidationReady="true";
+  form.addEventListener("submit",event=>{
+   for(const input of form.querySelectorAll(".date-editable-input")){const value=input.value.trim();if(!value)continue;const valid=input.placeholder==="YYYY-MM"?/^\d{4}-(0[1-9]|1[0-2])$/.test(value):!!normalizeInspectionDateValue(value);if(!valid){event.preventDefault();alert(input.placeholder==="YYYY-MM"?"年月は YYYY-MM 形式で入力してください。":"日付は YYYY/MM/DD 形式で正しく入力してください。");input.focus();return;}}
+   for(const input of form.querySelectorAll(".numeric-editable-input")){const value=input.value.trim();if(value===""){if(input.required){event.preventDefault();alert("数値を入力してください。");input.focus();return;}continue;}const number=Number(value),min=input.dataset.numericMin,max=input.dataset.numericMax,step=Number(input.dataset.numericStep||1);if(!Number.isFinite(number)||(min!==""&&number<Number(min))||(max!==""&&number>Number(max))||(step>0&&Math.abs((number-(min===""?0:Number(min)))/step-Math.round((number-(min===""?0:Number(min)))/step))>1e-8)){event.preventDefault();alert("数値を正しく入力してください。");input.focus();return;}}
+  });
+ });
+}
+const editableInputObserver=new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes)if(node.nodeType===1)installEditableInputControls(node);});
+editableInputObserver.observe(document.body,{childList:true,subtree:true});
+installEditableInputControls(document);
+
 render();
 updateStorageNotice();
 </script>
