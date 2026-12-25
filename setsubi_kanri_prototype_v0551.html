@@ -1271,7 +1271,7 @@ function installEditableInputControls(root=document){
   form.addEventListener("submit",event=>{
    for(const input of form.querySelectorAll(".date-editable-input")){const value=input.value.trim();if(!value)continue;const valid=input.placeholder==="YYYY-MM"?/^\d{4}-(0[1-9]|1[0-2])$/.test(value):!!normalizeInspectionDateValue(value);if(!valid){event.preventDefault();alert(input.placeholder==="YYYY-MM"?"年月は YYYY-MM 形式で入力してください。":"日付は YYYY/MM/DD 形式で正しく入力してください。");input.focus();return;}}
    for(const input of form.querySelectorAll(".numeric-editable-input")){const value=input.value.trim();if(value===""){if(input.required){event.preventDefault();alert("数値を入力してください。");input.focus();return;}continue;}const number=Number(value),min=input.dataset.numericMin,max=input.dataset.numericMax,step=Number(input.dataset.numericStep||1);if(!Number.isFinite(number)||(min!==""&&number<Number(min))||(max!==""&&number>Number(max))||(step>0&&Math.abs((number-(min===""?0:Number(min)))/step-Math.round((number-(min===""?0:Number(min)))/step))>1e-8)){event.preventDefault();alert("数値を正しく入力してください。");input.focus();return;}}
-  });
+  },true);
  });
 }
 const editableInputObserver=new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes)if(node.nodeType===1)installEditableInputControls(node);});
