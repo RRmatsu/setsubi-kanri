@@ -1217,8 +1217,6 @@ function installDesktopUpdate(){window.desktopAPI?.installUpdate()}
 if(window.desktopAPI){document.getElementById('desktopSettingsButton')?.style.setProperty('display','inline-block');document.getElementById('desktopUpdateButton')?.style.setProperty('display','inline-block');window.desktopAPI.getVersion().then(version=>{const small=document.querySelector('header small');if(small)small.textContent+=' ／ Windows版 '+version});window.desktopAPI.onUpdateStatus(status=>{if(status.state==='checking')desktopSetStatus('公開されている最新版を確認しています…');if(status.state==='available'){desktopSetStatus('新しいバージョン '+status.version+' が見つかりました。');document.getElementById('desktopDownloadButton')?.classList.remove('hidden')}if(status.state==='latest')desktopSetStatus('最新バージョンです（'+status.version+'）。');if(status.state==='downloading')desktopSetStatus('更新をダウンロードしています… '+status.percent+'%');if(status.state==='downloaded'){desktopSetStatus('更新のダウンロードが完了しました。適用するとアプリを再起動します。');document.getElementById('desktopInstallButton')?.classList.remove('hidden')}if(status.state==='error')desktopSetStatus('更新処理でエラーが発生しました：'+status.message)})}
 
 </script>
-</body></html>
-
 <script>
 const s=document.createElement("style");s.textContent='.btn-edit{background:#2563eb!important;color:#fff}.btn-add{background:#2563eb!important;color:#fff}.btn-detail{background:#eab308!important;color:#111}.btn-done{background:#16a34a!important;color:#fff}.btn-undone{background:#dc2626!important;color:#fff}.btn-delete{background:#dc2626!important;color:#fff}';document.head.appendChild(s);
 function deleteEquipment(id){
@@ -1273,3 +1271,4 @@ function deletePartById(partId){
  }
 }
 </script>
+</body></html>
