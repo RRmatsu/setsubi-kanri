@@ -26,11 +26,11 @@ jobs:
           node-version: 22
       - name: 依存関係をインストール
         run: npm install
-      - name: Excel読込処理のJavaScript構文を検査
+      - name: アプリ本体JavaScriptの構文を検査
         shell: pwsh
         run: |
-          node -e 'const fs=require("fs"); const html=fs.readFileSync("setsubi_kanri_prototype_v0551.html","utf8"); const marker="/* 0.5.12：既存Excelの読込 */"; const p=html.indexOf(marker); const a=html.lastIndexOf("<script>",p); const b=html.indexOf("</script>",p); if(p<0||a<0||b<0) throw new Error("Excel読込処理のscriptが見つかりません"); fs.writeFileSync("excel-import-check.js",html.slice(a+8,b),"utf8");'
-          node --check excel-import-check.js
+          node -e 'const fs=require("fs"); const html=fs.readFileSync("setsubi_kanri_prototype_v0551.html","utf8"); const a=html.indexOf("<script>"); const b=html.indexOf("</script>",a); if(a<0||b<0) throw new Error("アプリ本体のscriptが見つかりません"); fs.writeFileSync("app-main-check.js",html.slice(a+8,b),"utf8");'
+          node --check app-main-check.js
       - name: 実行時依存パッケージの脆弱性を検査
         run: npm audit --omit=dev --audit-level=high
         continue-on-error: true
