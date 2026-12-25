@@ -23,6 +23,9 @@ jobs:
           node-version: 22
       - name: 依存関係をインストール
         run: npm install
+      - name: 実行時依存パッケージの脆弱性を検査
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true
       - name: Windowsインストーラーを作成
         shell: pwsh
         run: |
