@@ -12,6 +12,7 @@ on:
 permissions:
   contents: read
   pull-requests: write
+  issues: write
 
 jobs:
   preview-link:
@@ -33,9 +34,9 @@ jobs:
             const sha = context.payload.pull_request.head.sha;
             const source = `https://github.com/${owner}/${repo}/blob/${sha}/setsubi_kanri_prototype_v0551.html`;
             const preview = `https://htmlpreview.github.io/?${source}`;
-            const body = marker + '\\n**確認用Webページ：** ' + preview +
-              '\\n\\nこのURLはPRの変更内容をブラウザーで確認するためのものです。mainのWeb版には反映されません。' +
-              '\\n確認後、問題がなければPRの統合を判断してください。';
+            const body = marker + '\n**確認用Webページ：** ' + preview +
+              '\n\nこのURLはPRの変更内容をブラウザーで確認するためのものです。mainのWeb版には反映されません。' +
+              '\n確認後、問題がなければPRの統合を判断してください。';
             const { data: comments } = await github.rest.issues.listComments({
               owner, repo, issue_number: context.issue.number
             });
