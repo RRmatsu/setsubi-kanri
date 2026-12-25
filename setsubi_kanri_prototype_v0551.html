@@ -211,7 +211,7 @@ body.sidebar-collapsed .wrap{margin-left:0!important;width:100%!important}
 /* 日付・数値入力の共通操作部 */
 .date-editable-control{display:flex;align-items:center;gap:7px;width:100%;min-width:0;position:relative}
 .date-editable-control>.date-editable-input{flex:1 1 auto;width:100%;min-width:0}
-.date-native-picker{position:absolute!important;right:0!important;top:0!important;width:120px!important;height:40px!important;opacity:0.01!important;pointer-events:auto!important;left:auto!important;z-index:2!important;cursor:pointer!important}
+.date-native-picker{position:absolute!important;left:0!important;top:0!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;z-index:-1!important}
 .date-calendar-button{flex:0 0 auto;min-height:40px;padding:7px 10px;white-space:nowrap;background:#e8eef5;color:#17324d;border:1px solid #cbd5e1}
 .numeric-input-control{display:inline-flex;align-items:stretch;gap:3px;min-width:0;max-width:100%;vertical-align:middle}
 .numeric-input-control>.numeric-editable-input{flex:1 1 auto;min-width:0;width:100%;text-align:right}
@@ -1267,7 +1267,7 @@ function installEditableInputControls(root=document){
    input.dataset.numericMin=min??"";input.dataset.numericMax=max??"";input.dataset.numericStep=String(Number.isFinite(step)&&step>0?step:1);
    const allowDecimal=stepAttribute==="any"||Number(stepAttribute)%1!==0;
    const allowNegative=min!==null&&Number(min)<0;
-   const numericPattern=allowDecimal?(allowNegative?/^-?\\d*(?:\\.\\d*)?$/:/^\\d*(?:\\.\\d*)?$/):(allowNegative?/^-?\\d*$/:/^\\d*$/);
+   const numericPattern=allowDecimal?(allowNegative?/^-?\d*(?:\.\d*)?$/:/^\d*(?:\.\d*)?$/):(allowNegative?/^-?\d*$/:/^\d*$/);
    input.addEventListener("beforeinput",event=>{
     if(event.inputType?.startsWith("delete")||event.data==null)return;
     const start=input.selectionStart??input.value.length,end=input.selectionEnd??start;
@@ -1275,9 +1275,9 @@ function installEditableInputControls(root=document){
     if(!numericPattern.test(proposed))event.preventDefault();
    });
    input.addEventListener("input",()=>{
-    const before=input.value;let value=before.replace(/[^0-9.\\-]/g,"");
+    const before=input.value;let value=before.replace(/[^0-9.-]/g,"");
     if(!allowNegative)value=value.replace(/-/g,"");else value=value.replace(/(?!^)-/g,"");
-    if(!allowDecimal)value=value.replace(/\\./g,"");else{const dot=value.indexOf(".");if(dot>=0)value=value.slice(0,dot+1)+value.slice(dot+1).replace(/\\./g,"");}
+    if(!allowDecimal)value=value.replace(/\./g,"");else{const dot=value.indexOf(".");if(dot>=0)value=value.slice(0,dot+1)+value.slice(dot+1).replace(/\./g,"");}
     if(value!==before){const position=input.selectionStart??value.length;input.value=value;const next=Math.min(position,value.length);input.setSelectionRange(next,next);}
    });
    const buttons=document.createElement("span");buttons.className="numeric-step-buttons";
