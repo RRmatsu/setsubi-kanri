@@ -1,0 +1,23 @@
+name: Web版公開の実行環境診断
+
+on:
+  push:
+    branches:
+      - fix/0.5.9-date-picker-observer
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runner-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: ソースコードを取得
+        uses: actions/checkout@v4
+      - name: 実行環境を確認
+        run: |
+          echo "GitHub Actions runner is working."
+          echo "Branch: $GITHUB_REF_NAME"
+          test -f setsubi_kanri_prototype_v0551.html
+          echo "Web application source file exists."
