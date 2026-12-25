@@ -1,0 +1,51 @@
+name: Windowsアプリのビルド・公開
+
+on:
+  push:
+    branches:
+      - experiment/windows-app-github-updater
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: ソースコードを取得
+        uses: actions/checkout@v4
+      - name: Node.jsを準備
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 依存関係をインストール
+        run: npm install
+      - name: アプリ本体JavaScriptの構文を検査
+        shell: pwsh
+        run: |
+          node -e 'const fs=require("fs"); const html=fs.readFileSync("setsubi_kanri_prototype_v0551.html","utf8"); const a=html.indexOf("<script>"); const b=html.indexOf("</script>",a); if(a<0||b<0) throw new Error("アプリ本体のscriptが見つかりません"); fs.writeFileSync("app-main-check.js",html.slice(a+8,b),"utf8");'
+          node --check app-main-check.js
+      - name: 実行時依存パッケージの脆弱性を検査
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true
+      - name: Windowsインストーラーを作成
+        shell: pwsh
+        run: |
+          if ("${{ github.ref_type }}" -eq "tag") {
+            npm exec electron-builder -- --win nsis --publish always
+          } else {
+            npm exec electron-builder -- --win nsis --publish never
+          }
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: インストーラーを保存
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: 設備保全管理システム-Windowsインストーラー
+          path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 30

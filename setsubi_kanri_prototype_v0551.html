@@ -177,13 +177,13 @@ th.location-group{background:#e8eef5;text-align:center;border-left:2px solid #cb
 
 
 /* 試作版 0.5.4.9：サイドバー、同一画面切替、別ウィンドウ表示 */
-.app-sidebar{position:fixed;left:0;top:78px;bottom:34px;width:204px;padding:12px 10px;background:#e8eef5;border-right:1px solid var(--line);overflow:auto;z-index:10;display:flex;flex-direction:column;gap:7px}
+.app-sidebar{position:fixed;left:0;top:78px;bottom:34px;width:160px;padding:10px 8px;background:#e8eef5;border-right:1px solid var(--line);overflow:auto;z-index:10;display:flex;flex-direction:column;gap:7px}
 .sidebar-heading{font-size:12px;font-weight:700;color:#526274;padding:3px 7px 6px}
 .app-sidebar>.tab,.sidebar-item>.tab{width:100%;text-align:left;border:1px solid transparent;background:transparent;color:var(--navy);padding:10px 9px;border-radius:7px}
 .app-sidebar>.tab.active,.sidebar-item>.tab.active{background:var(--blue);color:white;border-color:var(--blue)}
 .sidebar-item{display:flex;gap:4px;align-items:stretch}.sidebar-item>.tab{flex:1;min-width:0}
 .sidebar-pop{flex:0 0 auto;padding:5px 7px;font-size:11px;background:#fff;color:var(--navy);border:1px solid #cbd5e1}
-.wrap{margin-left:204px!important;width:calc(100% - 204px)!important;max-width:none!important}
+.wrap{margin-left:160px!important;width:calc(100% - 160px)!important;max-width:none!important}
 .wrap>.tabs{display:none!important}
 .home-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:18px}
 .home-shortcut{min-height:76px;text-align:left;background:#fff;color:var(--navy);border:1px solid var(--line);box-shadow:0 1px 3px #0001}
@@ -203,11 +203,16 @@ th.location-group{background:#e8eef5;text-align:center;border-left:2px solid #cb
 body:not(.view-home) .cards{display:none!important}
 body.sidebar-collapsed .app-sidebar{width:0!important;padding-left:0!important;padding-right:0!important;border-right:0!important;overflow:hidden!important}
 body.sidebar-collapsed .wrap{margin-left:0!important;width:100%!important}
+#desktopSettingsModal .dialog{width:min(520px,100%);padding:18px}
+body.desktop-modal-open #sidebarToggle{visibility:hidden!important;pointer-events:none!important}
+body.desktop-modal-open #appSidebar{visibility:hidden!important;pointer-events:none!important}
+#desktopUpdateToast{display:none;max-width:360px;padding:6px 10px;border-radius:7px;background:#294761;color:#fff;font-size:12px;line-height:1.4}
+#desktopUpdateToast.visible{display:inline-block}
 
 </style>
 </head>
 <body class="sidebar-collapsed view-home">
-<header><div><h1>設備保全管理システム（仮）</h1><small>試作版 0.5.5.1 ／ このPCのブラウザー内にデータを保存</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" onclick="tab('home')">メニュー</button><button class="secondary" onclick="exportData()">Excel出力</button></div></header>
+<header><div><h1>設備保全管理システム（仮）</h1><small>試作版 0.5.5.1 ／ このPC内にデータを保存</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" onclick="tab('home')">メニュー</button><button class="secondary" onclick="exportData()">Excel出力</button><button class="secondary" id="desktopSettingsButton" onclick="openDesktopSettings()" style="display:none">アプリ設定</button><button class="secondary" id="desktopUpdateButton" onclick="checkDesktopUpdates()" style="display:none">更新確認</button><span id="desktopUpdateToast" role="status" aria-live="polite"></span></div></header><div id="desktopSettingsModal" class="modal hidden" onclick="if(event.target===this)closeDesktopSettings()"><div class="dialog"><h2>Windowsアプリ設定</h2><div class="field"><label>修理・故障の「完了」時に開くフォルダ</label><div id="repairFolderPath" style="padding:10px;background:#f3f6fa;border:1px solid #dce4ed;border-radius:8px;overflow-wrap:anywhere">未設定</div></div><div class="actions"><button onclick="chooseRepairFolder()">フォルダを選択</button><button class="secondary" onclick="closeDesktopSettings()">閉じる</button></div><hr style="border:0;border-top:1px solid #dce4ed;margin:18px 0"><h3>アプリの更新</h3><p id="desktopUpdateStatus" class="muted">更新状態は未確認です。</p><div class="actions"><button id="desktopDownloadButton" class="hidden" onclick="downloadDesktopUpdate()">更新をダウンロード</button><button id="desktopInstallButton" class="hidden" onclick="installDesktopUpdate()">ダウンロード済みの更新を適用</button></div></div></div>
 <div class="wrap">
 <div id="storageNotice" class="notice hidden"><b>一時保存モード：</b>このプレビュー環境ではブラウザー保存領域が使えないため、データは画面を開いている間だけ保持されます。画面を閉じると入力内容が失われるため、必要な内容は別途控えてください。ダウンロードしたHTMLをEdgeで直接開くと通常保存できる場合があります。</div>
 <div class="cards">
@@ -256,7 +261,7 @@ body.sidebar-collapsed .wrap{margin-left:0!important;width:100%!important}
 <section id="repairsHistory" class="panel page hidden"><h2>修理・故障履歴</h2><div class="toolbar"><input id="reSearchH" placeholder="設備番号・職場・型式・アラーム番号・詳細で検索" oninput="render()"><button class="secondary" onclick="clearTableFilters('repairsHistory')">絞込解除</button></div><div class="toolbar-note-row"><span class="toolbar-note">「未完了」を押すと修理・故障へ戻ります。</span></div><div class="tablewrap"><table><thead><tr><th><span class="thfilter">発生日 <button id="filterBtn_repairsHistory_date" onclick="toggleFilterMenu(event,'repairsHistory','date')">▼</button><div id="filterMenu_repairsHistory_date" class="filtermenu hidden"></div></span></th><th><span class="thfilter">設備番号 <button id="filterBtn_repairsHistory_equipment" onclick="toggleFilterMenu(event,'repairsHistory','equipment')">▼</button><div id="filterMenu_repairsHistory_equipment" class="filtermenu hidden"></div></span></th><th><span class="thfilter">職場 <button id="filterBtn_repairsHistory_workplace" onclick="toggleFilterMenu(event,'repairsHistory','workplace')">▼</button><div id="filterMenu_repairsHistory_workplace" class="filtermenu hidden"></div></span></th><th><span class="thfilter">型式 <button id="filterBtn_repairsHistory_model" onclick="toggleFilterMenu(event,'repairsHistory','model')">▼</button><div id="filterMenu_repairsHistory_model" class="filtermenu hidden"></div></span></th><th><span class="thfilter">アラーム番号 <button id="filterBtn_repairsHistory_alarmNo" onclick="toggleFilterMenu(event,'repairsHistory','alarmNo')">▼</button><div id="filterMenu_repairsHistory_alarmNo" class="filtermenu hidden"></div></span></th><th><span class="thfilter">詳細 <button id="filterBtn_repairsHistory_detail" onclick="toggleFilterMenu(event,'repairsHistory','detail')">▼</button><div id="filterMenu_repairsHistory_detail" class="filtermenu hidden"></div></span></th><th><span class="thfilter">担当者 <button id="filterBtn_repairsHistory_person" onclick="toggleFilterMenu(event,'repairsHistory','person')">▼</button><div id="filterMenu_repairsHistory_person" class="filtermenu hidden"></div></span></th><th>操作</th></tr></thead><tbody id="reHRows"></tbody></table></div></section>
 <section id="parts" class="panel page hidden"><h2>部品管理</h2><div class="toolbar"><input id="paSearch" placeholder="型式・名称・メーカー・管理番号で検索" oninput="render()"><button class="secondary" onclick="clearTableFilters('parts')">絞込解除</button><button class="btn-add" onclick="openRecord('part')">＋ 部品を登録</button><span class="stock-use-tools"><span class="stock-use-part-picker"><input id="stockUsePart" placeholder="使用部品（番号・名称・型式）" autocomplete="off" oninput="filterStockUsePartMenu(this.value,event)"><button class="secondary small" type="button" aria-label="使用部品を絞り込む" title="使用部品を選択" aria-expanded="false" onclick="toggleStockUsePartMenu(event)">▼</button><div id="stockUsePartMenu" class="filtermenu stock-use-part-menu hidden"></div></span><input id="stockUseQty" type="number" min="1" step="1" placeholder="使用個数" aria-label="使用個数"><select id="stockUseLocation" aria-label="使用場所"><option value="honshaStock">本社</option><option value="ogataStock">大型</option><option value="kaniStock">可児</option><option value="tottoriStock">鳥取</option></select><span class="stock-use-actions"><button class="secondary small" type="button" onclick="openReplenishModal()">補充</button><button class="btn-add" type="button" onclick="consumePartStock()">使用</button></span></span></div><div class="tablewrap"><table id="partsTable"><colgroup><col style="width:15%"><col style="width:15%"><col style="width:8%"><col style="width:8%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:7%"><col style="width:7%"></colgroup><thead><tr><th rowspan="2"><span class="thfilter">型式 <button id="filterBtn_parts_model" onclick="toggleFilterMenu(event,'parts','model')">▼</button><div id="filterMenu_parts_model" class="filtermenu hidden"></div></span></th><th rowspan="2"><span class="thfilter">名称 <button id="filterBtn_parts_name" onclick="toggleFilterMenu(event,'parts','name')">▼</button><div id="filterMenu_parts_name" class="filtermenu hidden"></div></span></th><th rowspan="2"><span class="thfilter">メーカー <button id="filterBtn_parts_maker" onclick="toggleFilterMenu(event,'parts','maker')">▼</button><div id="filterMenu_parts_maker" class="filtermenu hidden"></div></span></th><th rowspan="2"><span class="thfilter"><span>管理<br>番号</span> <button id="filterBtn_parts_id" onclick="toggleFilterMenu(event,'parts','id')">▼</button><div id="filterMenu_parts_id" class="filtermenu hidden"></div></span></th><th colspan="2" class="location-group">本社</th><th colspan="2" class="location-group">大型</th><th colspan="2" class="location-group">可児</th><th colspan="2" class="location-group">鳥取</th><th rowspan="2">最終購入金額</th><th rowspan="2">操作</th></tr><tr><th>最低保有数</th><th>在庫数</th><th>最低保有数</th><th>在庫数</th><th>最低保有数</th><th>在庫数</th><th>最低保有数</th><th>在庫数</th></tr></thead><tbody id="paRows"></tbody></table></div></section>
 </div>
-<footer>設備保全管理システム 試作版 0.5.4.9 </footer>
+<footer>設備保全管理システム 試作版 0.5.5.1 </footer>
 <div id="modal" class="modal hidden" onclick="handleModalBackdropClick(event)"><div class="dialog"><div id="modalBody"></div></div></div>
 <div id="leaveConfirm" class="leave-confirm-overlay hidden" onclick="handleLeaveConfirmBackdropClick(event)">
  <div class="leave-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="leaveConfirmTitle" aria-describedby="leaveConfirmMessage">
@@ -271,7 +276,18 @@ body.sidebar-collapsed .wrap{margin-left:0!important;width:100%!important}
 <script>
 const KEY='setsubiKanriPrototype01';
 let db=loadDB();
+// 旧版データや一部項目が欠けた保存データでも、初期化処理で停止しないよう配列を補完する。
+if(!db || typeof db !== 'object' || Array.isArray(db)) db={};
+db.equipment ||= [];
+db.inspections ||= [];
+db.repairs ||= [];
+db.parts ||= [];
 db.equipmentParts ||= [];
+if(!Array.isArray(db.equipment)) db.equipment=[];
+if(!Array.isArray(db.inspections)) db.inspections=[];
+if(!Array.isArray(db.repairs)) db.repairs=[];
+if(!Array.isArray(db.parts)) db.parts=[];
+if(!Array.isArray(db.equipmentParts)) db.equipmentParts=[];
 // 旧データの棚番を棚番1へ引き継ぎ、棚番2～4を追加する。
 db.parts.forEach(p=>{ if(p.honshaStock===undefined||p.honshaStock===null||p.honshaStock==='')p.honshaStock=p.stock??0; ['honshaMax','ogataMax','ogataStock','kaniMax','kaniStock','tottoriMax','tottoriStock'].forEach(k=>{if(p[k]===undefined||p[k]===null||p[k]==='')p[k]=0}); });
 db.parts.forEach(p=>{
@@ -309,7 +325,7 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function today(){return new Date().toISOString().slice(0,10)}
 function tab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==name));document.body.classList.toggle('view-home',name==='home');if(history.replaceState){const u=new URL(location.href);u.searchParams.set('view',name);history.replaceState(null,'',u.href)}}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
-function toggleSidebar(){const collapsed=document.body.classList.toggle('sidebar-collapsed');const b=document.getElementById('sidebarToggle');if(b){const label=collapsed?'サイドバーを表示':'サイドバーを隠す';b.setAttribute('aria-expanded',String(!collapsed));b.setAttribute('aria-label',label);b.title=label;b.innerHTML=collapsed?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M13 9l3 3-3 3"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 9l-3 3 3 3"/></svg>'}}
+function toggleSidebar(){if(document.body.classList.contains('desktop-modal-open'))return;const collapsed=document.body.classList.toggle('sidebar-collapsed');const b=document.getElementById('sidebarToggle');if(b){const label=collapsed?'サイドバーを表示':'サイドバーを隠す';b.setAttribute('aria-expanded',String(!collapsed));b.setAttribute('aria-label',label);b.title=label;b.innerHTML=collapsed?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M13 9l3 3-3 3"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 9l-3 3 3 3"/></svg>'}}
 function openViewWindow(name){const allowed=['home','equipment','inspections','inspectionsHistory','repairs','repairsHistory','parts'];if(!allowed.includes(name))return;const u=new URL(location.href);u.searchParams.set('view',name);const features='popup=yes,width=1400,height=900,resizable=yes,scrollbars=yes';const w=window.open(u.href,'setsubi_'+name,features);if(!w)alert('新しいウィンドウを開けませんでした。Edgeのポップアップブロックを確認してください。');else w.focus()}
 const requestedView=new URLSearchParams(location.search).get('view');
 const validViews=['home','equipment','inspections','inspectionsHistory','repairs','repairsHistory','parts'];
@@ -967,7 +983,7 @@ function applyPartRestock(){
 function del(key,i){if(confirm('この記録を削除しますか？')){db[key].splice(i,1);save()}}
 function addInspectionMonths(yearMonth,months){const m=String(yearMonth||'').match(/^(\d{4})-(\d{2})$/);if(!m)return '';const d=new Date(Number(m[1]),Number(m[2])-1+Number(months),1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
 function inspectionMonthsUntil(record){const m=String(record.plannedMonth||'').match(/^(\d{4})-(\d{2})$/);if(!m)return Infinity;const n=new Date();return Number(m[1])*12+Number(m[2])-1-(n.getFullYear()*12+n.getMonth())}
-function completeRecord(key,id){const x=db[key].find(r=>r._id===id);if(!x)return;if(key==='inspections'){if(!x.inspectionDate){alert('点検実施日を入力してから完了してください。');return}const f=Number(x.frequency);if(!Number.isInteger(f)||f<1){alert('頻度（月）を1以上の整数で登録してください。');return}if(!confirm('この点検記録を履歴へ移動し、次回分を自動登録します。よろしいですか？'))return;const next={...x,_id:'rec'+Math.random().toString(36).slice(2,10),plannedMonth:addInspectionMonths(x.plannedMonth,f),inspectionDate:'',memo:'',result:'未実施',done:false};x.done=true;db[key].push(next);save();return}if(confirm('この記録を完了にしますか？履歴へ移動します。')){x.done=true;save()}}
+function completeRecord(key,id){const x=db[key].find(r=>r._id===id);if(!x)return;if(key==='inspections'){if(!x.inspectionDate){alert('点検実施日を入力してから完了してください。');return}const f=Number(x.frequency);if(!Number.isInteger(f)||f<1){alert('頻度（月）を1以上の整数で登録してください。');return}if(!confirm('この点検記録を履歴へ移動し、次回分を自動登録します。よろしいですか？'))return;const next={...x,_id:'rec'+Math.random().toString(36).slice(2,10),plannedMonth:addInspectionMonths(x.plannedMonth,f),inspectionDate:'',memo:'',result:'未実施',done:false};x.done=true;db[key].push(next);save();return}if(confirm('この記録を完了にしますか？履歴へ移動します。')){x.done=true;save();if(key==='repairs'&&window.desktopAPI){window.desktopAPI.openRepairFolder().then(result=>{if(!result.opened){if(result.reason==='not-configured')alert('修理・故障完了時に開くフォルダが未設定です。「アプリ設定」から登録してください。');else if(result.reason==='not-found')alert('登録されているフォルダが見つかりません。アプリ設定を確認してください。');else alert('指定フォルダを開けませんでした。'+(result.reason||''));}}).catch(error=>alert('指定フォルダを開けませんでした。'+error.message));}}}
 function reopenRecord(key,id){const x=db[key].find(r=>r._id===id);if(!x)return;if(confirm('この記録を未完了に戻しますか？一覧へ戻ります。')){x.done=false;save()}}
 function delRecord(key,id){if(confirm('この履歴を削除しますか？元に戻せません。')){db[key]=db[key].filter(r=>r._id!==id);save()}}
 function showLeaveConfirm(){
@@ -1205,8 +1221,17 @@ render();
 updateStorageNotice();
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
-</body></html>
+<script>
+function desktopSetStatus(message){const el=document.getElementById('desktopUpdateStatus');if(el)el.textContent=message;const toast=document.getElementById('desktopUpdateToast');if(toast){toast.textContent=message;toast.classList.add('visible')}}
+async function openDesktopSettings(){const modal=document.getElementById('desktopSettingsModal');if(!modal)return;document.body.classList.add('desktop-modal-open');modal.classList.remove('hidden');if(!window.desktopAPI)return;const settings=await window.desktopAPI.getSettings();document.getElementById('repairFolderPath').textContent=settings.repairFolder||'未設定'}
+function closeDesktopSettings(){document.getElementById('desktopSettingsModal')?.classList.add('hidden');document.body.classList.remove('desktop-modal-open')}
+async function chooseRepairFolder(){if(!window.desktopAPI)return;const settings=await window.desktopAPI.chooseRepairFolder();document.getElementById('repairFolderPath').textContent=settings.repairFolder||'未設定'}
+async function checkDesktopUpdates(){if(!window.desktopAPI)return;desktopSetStatus('公開されている最新版を確認しています…');const result=await window.desktopAPI.checkForUpdates();if(result.state==='development')desktopSetStatus(result.message);else if(result.state==='error'){const message=String(result.message||'');desktopSetStatus(message.includes('No published versions on GitHub')?'GitHubに公開済みの更新版がありません。':'更新確認に失敗しました：'+message)}}
+async function downloadDesktopUpdate(){const result=await window.desktopAPI.downloadUpdate();if(!result.started)desktopSetStatus('ダウンロードを開始できませんでした：'+(result.message||''));else desktopSetStatus('更新をダウンロードしています…')}
+function installDesktopUpdate(){window.desktopAPI?.installUpdate()}
+if(window.desktopAPI){document.getElementById('desktopSettingsButton')?.style.setProperty('display','inline-block');document.getElementById('desktopUpdateButton')?.style.setProperty('display','inline-block');window.desktopAPI.getVersion().then(version=>{const small=document.querySelector('header small');if(small)small.textContent+=' ／ Windows版 '+version});window.desktopAPI.onUpdateStatus(status=>{if(status.state==='checking')desktopSetStatus('公開されている最新版を確認しています…');if(status.state==='available'){desktopSetStatus('新しいバージョン '+status.version+' が見つかりました。');document.getElementById('desktopDownloadButton')?.classList.remove('hidden')}if(status.state==='latest')desktopSetStatus('最新バージョンです（'+status.version+'）。');if(status.state==='downloading')desktopSetStatus('更新をダウンロードしています… '+status.percent+'%');if(status.state==='downloaded'){desktopSetStatus('更新のダウンロードが完了しました。適用するとアプリを再起動します。');document.getElementById('desktopInstallButton')?.classList.remove('hidden')}if(status.state==='error')desktopSetStatus('更新処理でエラーが発生しました：'+status.message)})}
 
+</script>
 <script>
 const s=document.createElement("style");s.textContent='.btn-edit{background:#2563eb!important;color:#fff}.btn-add{background:#2563eb!important;color:#fff}.btn-detail{background:#eab308!important;color:#111}.btn-done{background:#16a34a!important;color:#fff}.btn-undone{background:#dc2626!important;color:#fff}.btn-delete{background:#dc2626!important;color:#fff}';document.head.appendChild(s);
 function deleteEquipment(id){
@@ -1261,3 +1286,4 @@ function deletePartById(partId){
  }
 }
 </script>
+</body></html>
