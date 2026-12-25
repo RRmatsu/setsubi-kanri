@@ -3,7 +3,11 @@ name: Web版の公開
 on:
   push:
     branches:
+      - main
       - fix/0.5.9-date-picker-observer
+    paths:
+      - setsubi_kanri_prototype_v0551.html
+      - .github/workflows/web-pages.yml
   workflow_dispatch:
 
 permissions:
@@ -17,9 +21,6 @@ concurrency:
 
 jobs:
   deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: ソースコードを取得
