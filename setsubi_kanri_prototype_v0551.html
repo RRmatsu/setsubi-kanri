@@ -177,13 +177,13 @@ th.location-group{background:#e8eef5;text-align:center;border-left:2px solid #cb
 
 
 /* 試作版 0.5.4.9：サイドバー、同一画面切替、別ウィンドウ表示 */
-.app-sidebar{position:fixed;left:0;top:78px;bottom:34px;width:204px;padding:12px 10px;background:#e8eef5;border-right:1px solid var(--line);overflow:auto;z-index:10;display:flex;flex-direction:column;gap:7px}
+.app-sidebar{position:fixed;left:0;top:78px;bottom:34px;width:160px;padding:10px 8px;background:#e8eef5;border-right:1px solid var(--line);overflow:auto;z-index:10;display:flex;flex-direction:column;gap:7px}
 .sidebar-heading{font-size:12px;font-weight:700;color:#526274;padding:3px 7px 6px}
 .app-sidebar>.tab,.sidebar-item>.tab{width:100%;text-align:left;border:1px solid transparent;background:transparent;color:var(--navy);padding:10px 9px;border-radius:7px}
 .app-sidebar>.tab.active,.sidebar-item>.tab.active{background:var(--blue);color:white;border-color:var(--blue)}
 .sidebar-item{display:flex;gap:4px;align-items:stretch}.sidebar-item>.tab{flex:1;min-width:0}
 .sidebar-pop{flex:0 0 auto;padding:5px 7px;font-size:11px;background:#fff;color:var(--navy);border:1px solid #cbd5e1}
-.wrap{margin-left:204px!important;width:calc(100% - 204px)!important;max-width:none!important}
+.wrap{margin-left:160px!important;width:calc(100% - 160px)!important;max-width:none!important}
 .wrap>.tabs{display:none!important}
 .home-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:18px}
 .home-shortcut{min-height:76px;text-align:left;background:#fff;color:var(--navy);border:1px solid var(--line);box-shadow:0 1px 3px #0001}
@@ -203,11 +203,14 @@ th.location-group{background:#e8eef5;text-align:center;border-left:2px solid #cb
 body:not(.view-home) .cards{display:none!important}
 body.sidebar-collapsed .app-sidebar{width:0!important;padding-left:0!important;padding-right:0!important;border-right:0!important;overflow:hidden!important}
 body.sidebar-collapsed .wrap{margin-left:0!important;width:100%!important}
+#desktopSettingsModal .dialog{width:min(520px,100%);padding:18px}
+#desktopUpdateToast{display:none;max-width:360px;padding:6px 10px;border-radius:7px;background:#294761;color:#fff;font-size:12px;line-height:1.4}
+#desktopUpdateToast.visible{display:inline-block}
 
 </style>
 </head>
 <body class="sidebar-collapsed view-home">
-<header><div><h1>設備保全管理システム（仮）</h1><small>試作版 0.5.5.1 ／ このPC内にデータを保存</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" onclick="tab('home')">メニュー</button><button class="secondary" onclick="exportData()">Excel出力</button><button class="secondary" id="desktopSettingsButton" onclick="openDesktopSettings()" style="display:none">アプリ設定</button><button class="secondary" id="desktopUpdateButton" onclick="checkDesktopUpdates()" style="display:none">更新確認</button></div></header><div id="desktopSettingsModal" class="modal hidden" onclick="if(event.target===this)closeDesktopSettings()"><div class="dialog"><h2>Windowsアプリ設定</h2><div class="field"><label>修理・故障の「完了」時に開くフォルダ</label><div id="repairFolderPath" style="padding:10px;background:#f3f6fa;border:1px solid #dce4ed;border-radius:8px;overflow-wrap:anywhere">未設定</div></div><div class="actions"><button onclick="chooseRepairFolder()">フォルダを選択</button><button class="secondary" onclick="closeDesktopSettings()">閉じる</button></div><hr style="border:0;border-top:1px solid #dce4ed;margin:18px 0"><h3>アプリの更新</h3><p id="desktopUpdateStatus" class="muted">更新状態は未確認です。</p><div class="actions"><button id="desktopDownloadButton" class="hidden" onclick="downloadDesktopUpdate()">更新をダウンロード</button><button id="desktopInstallButton" class="hidden" onclick="installDesktopUpdate()">ダウンロード済みの更新を適用</button></div></div></div>
+<header><div><h1>設備保全管理システム（仮）</h1><small>試作版 0.5.5.1 ／ このPC内にデータを保存</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" onclick="tab('home')">メニュー</button><button class="secondary" onclick="exportData()">Excel出力</button><button class="secondary" id="desktopSettingsButton" onclick="openDesktopSettings()" style="display:none">アプリ設定</button><button class="secondary" id="desktopUpdateButton" onclick="checkDesktopUpdates()" style="display:none">更新確認</button><span id="desktopUpdateToast" role="status" aria-live="polite"></span></div></header><div id="desktopSettingsModal" class="modal hidden" onclick="if(event.target===this)closeDesktopSettings()"><div class="dialog"><h2>Windowsアプリ設定</h2><div class="field"><label>修理・故障の「完了」時に開くフォルダ</label><div id="repairFolderPath" style="padding:10px;background:#f3f6fa;border:1px solid #dce4ed;border-radius:8px;overflow-wrap:anywhere">未設定</div></div><div class="actions"><button onclick="chooseRepairFolder()">フォルダを選択</button><button class="secondary" onclick="closeDesktopSettings()">閉じる</button></div><hr style="border:0;border-top:1px solid #dce4ed;margin:18px 0"><h3>アプリの更新</h3><p id="desktopUpdateStatus" class="muted">更新状態は未確認です。</p><div class="actions"><button id="desktopDownloadButton" class="hidden" onclick="downloadDesktopUpdate()">更新をダウンロード</button><button id="desktopInstallButton" class="hidden" onclick="installDesktopUpdate()">ダウンロード済みの更新を適用</button></div></div></div>
 <div class="wrap">
 <div id="storageNotice" class="notice hidden"><b>一時保存モード：</b>このプレビュー環境ではブラウザー保存領域が使えないため、データは画面を開いている間だけ保持されます。画面を閉じると入力内容が失われるため、必要な内容は別途控えてください。ダウンロードしたHTMLをEdgeで直接開くと通常保存できる場合があります。</div>
 <div class="cards">
@@ -1217,11 +1220,11 @@ updateStorageNotice();
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
 <script>
-function desktopSetStatus(message){const el=document.getElementById('desktopUpdateStatus');if(el)el.textContent=message}
+function desktopSetStatus(message){const el=document.getElementById('desktopUpdateStatus');if(el)el.textContent=message;const toast=document.getElementById('desktopUpdateToast');if(toast){toast.textContent=message;toast.classList.add('visible')}}
 async function openDesktopSettings(){const modal=document.getElementById('desktopSettingsModal');if(!modal)return;modal.classList.remove('hidden');if(!window.desktopAPI)return;const settings=await window.desktopAPI.getSettings();document.getElementById('repairFolderPath').textContent=settings.repairFolder||'未設定'}
 function closeDesktopSettings(){document.getElementById('desktopSettingsModal')?.classList.add('hidden')}
 async function chooseRepairFolder(){if(!window.desktopAPI)return;const settings=await window.desktopAPI.chooseRepairFolder();document.getElementById('repairFolderPath').textContent=settings.repairFolder||'未設定'}
-async function checkDesktopUpdates(){if(!window.desktopAPI)return;openDesktopSettings();desktopSetStatus('公開されている最新版を確認しています…');const result=await window.desktopAPI.checkForUpdates();if(result.state==='development')desktopSetStatus(result.message);else if(result.state==='error')desktopSetStatus('更新確認に失敗しました：'+result.message)}
+async function checkDesktopUpdates(){if(!window.desktopAPI)return;desktopSetStatus('公開されている最新版を確認しています…');const result=await window.desktopAPI.checkForUpdates();if(result.state==='development')desktopSetStatus(result.message);else if(result.state==='error'){const message=String(result.message||'');desktopSetStatus(message.includes('No published versions on GitHub')?'GitHubに公開済みの更新版がありません。':'更新確認に失敗しました：'+message)}}
 async function downloadDesktopUpdate(){const result=await window.desktopAPI.downloadUpdate();if(!result.started)desktopSetStatus('ダウンロードを開始できませんでした：'+(result.message||''));else desktopSetStatus('更新をダウンロードしています…')}
 function installDesktopUpdate(){window.desktopAPI?.installUpdate()}
 if(window.desktopAPI){document.getElementById('desktopSettingsButton')?.style.setProperty('display','inline-block');document.getElementById('desktopUpdateButton')?.style.setProperty('display','inline-block');window.desktopAPI.getVersion().then(version=>{const small=document.querySelector('header small');if(small)small.textContent+=' ／ Windows版 '+version});window.desktopAPI.onUpdateStatus(status=>{if(status.state==='checking')desktopSetStatus('公開されている最新版を確認しています…');if(status.state==='available'){desktopSetStatus('新しいバージョン '+status.version+' が見つかりました。');document.getElementById('desktopDownloadButton')?.classList.remove('hidden')}if(status.state==='latest')desktopSetStatus('最新バージョンです（'+status.version+'）。');if(status.state==='downloading')desktopSetStatus('更新をダウンロードしています… '+status.percent+'%');if(status.state==='downloaded'){desktopSetStatus('更新のダウンロードが完了しました。適用するとアプリを再起動します。');document.getElementById('desktopInstallButton')?.classList.remove('hidden')}if(status.state==='error')desktopSetStatus('更新処理でエラーが発生しました：'+status.message)})}
