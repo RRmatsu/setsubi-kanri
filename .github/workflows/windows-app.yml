@@ -6,6 +6,7 @@ on:
       - main
       - fix/0.5.9-date-picker-observer
       - experiment/windows-app-github-updater
+      - release/v0.5.9
     tags:
       - "v*"
   workflow_dispatch:
@@ -36,7 +37,7 @@ jobs:
       - name: Windowsインストーラーを作成
         shell: pwsh
         run: |
-          if ("${{ github.ref_type }}" -eq "tag") {
+          if ("${{ github.ref_type }}" -eq "tag" -or "${{ github.ref }}" -eq "refs/heads/release/v0.5.9") {
             npm exec electron-builder -- --win nsis --publish always
           } else {
             npm exec electron-builder -- --win nsis --publish never
