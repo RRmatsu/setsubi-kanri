@@ -29,7 +29,7 @@ jobs:
       - name: すべてのJavaScriptの構文を検査
         shell: pwsh
         run: |
-          node -e 'const fs=require("fs"); const {spawnSync}=require("child_process"); const html=fs.readFileSync("setsubi_kanri_prototype_v0551.html","utf8"); const scripts=[...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(m=>m[1]).filter(s=>s.trim()); if(!scripts.length) throw new Error("JavaScriptが見つかりません"); scripts.forEach((script,i)=>{const file="app-script-"+i+".js"; fs.writeFileSync(file,script,"utf8"); const result=spawnSync(process.execPath,["--check",file],{stdio:"inherit"}); if(result.status!==0) process.exit(result.status||1);}); console.log(scripts.length+"個のJavaScriptを検査しました");'
+          node -e 'const fs=require("fs"); const {spawnSync}=require("child_process"); const html=fs.readFileSync("setsubi_kanri_prototype_v0551.html","utf8"); const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.trim()); if(!scripts.length) throw new Error("JavaScriptが見つかりません"); scripts.forEach((script,i)=>{const file="app-script-"+i+".js"; fs.writeFileSync(file,script,"utf8"); const result=spawnSync(process.execPath,["--check",file],{stdio:"inherit"}); if(result.status!==0) process.exit(result.status||1);}); console.log(scripts.length+"個のJavaScriptを検査しました");'
       - name: 実行時依存パッケージの脆弱性を検査
         run: npm audit --omit=dev --audit-level=high
         continue-on-error: true
